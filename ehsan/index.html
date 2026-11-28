@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إحسان | رفيقك في القرآن والأذكار والسنّة</title>
+
+    <!-- خطوط عربية واضحة ومناسبة للنصوص القرآنية والواجهات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        night: '#07090E',
+                        panel: '#0D111A',
+                        card: '#121825',
+                        cardAlt: '#182133',
+                        gold: '#E5B85B',
+                        goldSoft: '#F5D692',
+                        emeraldSoft: '#10B981',
+                        lineGold: 'rgba(229, 184, 91, 0.22)'
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'system-ui', 'sans-serif'],
+                        quran: ['Amiri', 'Georgia', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #07090E;
+            color: #F8FAFC;
+            font-family: 'Tajawal', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        .font-quran {
+            font-family: 'Amiri', Georgia, serif;
+            line-height: 2.35;
+        }
+
+        /* طبقة السماء الفلكية والشهب */
+        #ehsan-sky-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* البطاقات الزجاجية */
+        .ehsan-card {
+            background: rgba(18, 24, 37, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(229, 184, 91, 0.18);
+        }
+        .ehsan-card-gold {
+            background: linear-gradient(155deg, rgba(25, 33, 50, 0.92), rgba(10, 14, 22, 0.96));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(229, 184, 91, 0.36);
+            box-shadow: 0 20px 50px -18px rgba(229, 184, 91, 0.16);
+        }
+
+        /* تدرجات السماء الخمس في قسم اليوم مع إحسان */
+        .sky-phase-fajr {
+            background: radial-gradient(circle at 75% 22%, rgba(56, 189, 248, 0.26), transparent 48%),
+                        linear-gradient(180deg, #070C1A 0%, #0E1F3F 56%, #18305B 100%);
+        }
+        .sky-phase-dhuhr {
+            background: radial-gradient(circle at 50% 18%, rgba(250, 204, 21, 0.36), transparent 52%),
+                        linear-gradient(180deg, #0A2342 0%, #123D6E 58%, #1B5791 100%);
+        }
+        .sky-phase-asr {
+            background: radial-gradient(circle at 30% 26%, rgba(245, 158, 11, 0.35), transparent 52%),
+                        linear-gradient(180deg, #161D31 0%, #3C2F24 56%, #664729 100%);
+        }
+        .sky-phase-maghrib {
+            background: radial-gradient(circle at 22% 58%, rgba(249, 115, 22, 0.45), transparent 56%),
+                        linear-gradient(180deg, #120A20 0%, #421836 52%, #852B12 100%);
+        }
+        .sky-phase-isha {
+            background: radial-gradient(circle at 78% 22%, rgba(229, 184, 91, 0.18), transparent 48%),
+                        linear-gradient(180deg, #06080D 0%, #0A0F1D 60%, #11192D 100%);
+        }
+
+        .sky-smooth {
+            transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ayah-active-row {
+            background: linear-gradient(90deg, rgba(229, 184, 91, 0.16), rgba(16, 185, 129, 0.12));
+            border-right: 3px solid #E5B85B;
+        }
+
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+            70% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .mic-recording {
+            animation: micPulse 1.4s infinite;
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #07090E; }
+        ::-webkit-scrollbar-thumb { background: #222B3F; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #E5B85B; }
+    </style>
+</head>
+<body class="bg-night text-slate-100 antialiased selection:bg-gold selection:text-night">
+
+    <!-- سماء النجوم والشهب المتحركة -->
+    <canvas id="ehsan-sky-canvas"></canvas>
+
+    <!-- إشعار خفيف في أسفل الشاشة -->
+    <div id="ehsan-toast" class="fixed bottom-5 left-5 z-50 hidden transition-all duration-300">
+        <div class="ehsan-card-gold px-4 py-3 rounded-2xl flex items-center gap-2.5 text-sm font-bold text-white shadow-2xl">
+            <span class="text-gold">✦</span>
+            <span id="ehsan-toast-msg"></span>
+        </div>
+    </div>
+
+    <!-- ==================== الشريط العلوي والعدّاد المباشر للصلاة ==================== -->
+    <header class="sticky top-0 z-40 bg-night/85 backdrop-blur-xl border-b border-lineGold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+
+                <!-- شعار إحسان -->
+                <a href="#hero-section" class="flex items-center gap-3 shrink-0 group">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-goldSoft via-gold to-amber-700 p-[1px] shadow-md group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-night rounded-2xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M12 3a7.5 7.5 0 1 0 9 9 6 6 0 0 1-9-9Z" fill="currentColor" fill-opacity="0.2" />
+                                <path d="M18 4l.6 1.8L20.4 6.4l-1.8.6L18 8.8l-.6-1.8-1.8-.6 1.8-.6L18 4Z" fill="currentColor" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xl font-black tracking-wide text-white block leading-none">إحسان</span>
+                        <span class="text-[11px] text-gold/85 font-medium">رفيقك في القرآن والسنّة</span>
+                    </div>
+                </a>
+
+                <!-- شريط العدّاد المباشر للصلاة القادمة والمدينة -->
+                <button type="button" onclick="openCityModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-card hover:bg-cardAlt border border-lineGold hover:border-gold transition-all text-xs sm:text-sm cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-emeraldSoft animate-pulse"></span>
+                    <span id="top-next-prayer" class="text-gold font-extrabold">الفجر</span>
+                    <span class="text-slate-400 hidden sm:inline">بعد</span>
+                    <span id="top-countdown-timer" class="font-mono font-bold text-white bg-black/50 px-2 py-0.5 rounded-lg">00:00:00</span>
+                    <span class="text-slate-600">•</span>
+                    <span id="top-city-label" class="text-emerald-300 font-bold">الكويت</span>
+                </button>
+
+                <!-- روابط التنقل -->
+                <nav class="hidden lg:flex items-center gap-1 text-sm font-bold">
+                    <a href="#today-ehsan" class="px-3 py-2 rounded-xl text-slate-300 hover:text-gold hover:bg-white/5 transition-colors">اليوم مع إحسان</a>
+                    <a href="#quran-section" class="px-3 py-2 rounded-xl text-slate-300 hover:text-gold hover:bg-white/5 transition-colors">المصحف والمسمّع</a>
+                    <a href="#hadith-section" class="px-3 py-2 rounded-xl text-slate-300 hover:text-gold hover:bg-white/5 transition-colors">الصحيحين</a>
+                    <a href="#quiz-section" class="px-3 py-2 rounded-xl text-slate-300 hover:text-gold hover:bg-white/5 transition-colors">الأسئلة</a>
+                    <a href="#share-qr-section" class="px-3 py-2 rounded-xl text-gold bg-gold/10 border border-lineGold hover:bg-gold/20 transition-colors">باركود ورابط النشر</a>
+                    <a href="#faq-section" class="px-3 py-2 rounded-xl text-slate-300 hover:text-gold hover:bg-white/5 transition-colors">الأسئلة الشائعة</a>
+                </nav>
+
+                <!-- زر قائمة الجوال -->
+                <button type="button" onclick="toggleMobileNav()" aria-label="فتح القائمة" class="lg:hidden p-2.5 rounded-xl bg-card border border-lineGold text-gold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="hidden lg:hidden bg-panel border-b border-lineGold px-4 py-3 space-y-1 text-sm font-bold">
+            <a href="#today-ehsan" onclick="toggleMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5">اليوم مع إحسان</a>
+            <a href="#quran-section" onclick="toggleMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5">المصحف والمسمّع</a>
+            <a href="#hadith-section" onclick="toggleMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5">موسوعة الصحيحين</a>
+            <a href="#quiz-section" onclick="toggleMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5">بنك الأسئلة اللانهائي</a>
+            <a href="#share-qr-section" onclick="toggleMobileNav()" class="block px-3 py-2.5 rounded-xl text-gold bg-gold/10">باركود ورابط النشر</a>
+            <a href="#faq-section" onclick="toggleMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-white/5">الأسئلة الشائعة</a>
+        </div>
+    </header>
+
+    <!-- نافذة اختيار الدولة والمدينة لمواقيت الأذان -->
+    <div id="city-selector-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="ehsan-card-gold w-full max-w-md rounded-3xl p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-lineGold pb-3">
+                <h3 class="text-lg font-extrabold text-white">مواقيت الأذان — اختر الدولة والمدينة</h3>
+                <button type="button" onclick="closeCityModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1.5">الدولة</label>
+                    <select id="country-dropdown" onchange="onCountrySelectChange(this.value)" class="w-full bg-night border border-lineGold rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-gold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1.5">المدينة</label>
+                    <select id="city-dropdown" onchange="onCitySelectChange(this.value)" class="w-full bg-night border border-lineGold rounded-xl px-4 py-3 text-sm text-gold font-bold focus:outline-none focus:border-gold"></select>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="search-any-city-input" placeholder="ابحث عن أي مدينة في أي دولة..." class="flex-1 bg-night border border-lineGold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+                    <button type="button" onclick="searchGlobalCity()" class="px-4 py-2.5 rounded-xl bg-gold text-night font-extrabold text-sm hover:bg-goldSoft cursor-pointer">بحث</button>
+                </div>
+                <button type="button" onclick="detectGPSLocation()" class="w-full py-3 rounded-xl bg-emeraldSoft/15 hover:bg-emeraldSoft/25 border border-emeraldSoft/40 text-emerald-300 font-bold text-sm cursor-pointer">
+                    تحديد موقعي تلقائياً (GPS)
+                </button>
+            </div>
+
+            <div id="modal-timings-grid" class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-xs"></div>
+        </div>
+    </div>
+
+    <main class="relative z-10">
+
+        <!-- ==================== الواجهة الافتتاحية وبطاقات الأدوات التفاعلية ==================== -->
+        <section id="hero-section" class="relative pt-14 pb-12 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+                    <!-- الجانب التعريفي -->
+                    <div class="lg:col-span-6 space-y-6 text-center lg:text-right">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-lineGold text-gold text-xs font-bold">
+                            <span>✦</span>
+                            <span>محتوى إسلامي متكامل • قرآن وتسميع • صحيح البخاري ومسلم</span>
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                            إحسان — <br />
+                            <span class="text-transparent bg-clip-text bg-gradient-to-l from-goldSoft via-gold to-emerald-300">
+                                رفيقك في القرآن والأذكار والسنّة
+                            </span>
+                        </h1>
+
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                            منصة متكاملة تجمع تلاوة القرآن والمُسمِّع الذكي لتصحيح نطق الكلمات، وأحاديث الصحيحين، وبنك الأسئلة غير المتكرر، ومواقيت الأذان في كل دول العالم، والمسبحة التفاعلية في مكان واحد.
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-1">
+                            <a href="#quran-section" class="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-goldSoft to-gold hover:brightness-110 text-night font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/15 transition-all">
+                                افتح المصحف والمُسمِّع ←
+                            </a>
+                            <a href="#quiz-section" class="px-7 py-3.5 rounded-2xl ehsan-card hover:border-gold text-white font-bold text-sm sm:text-base transition-all">
+                                جرّب الأسئلة الآن
+                            </a>
+                        </div>
+
+                        <p class="text-xs text-slate-400">
+                            الصلاة القادمة الآن حسب توقيت <strong id="hero-city-name" class="text-gold">الكويت</strong> — وقت الصلاة القادمة: <strong id="hero-next-prayer-time" class="text-emerald-300">--:--</strong>
+                        </p>
+                    </div>
+
+                    <!-- بطاقات التفاعل الفوري: "جرّب المسبحة" و"الأذان والمواقيت" وبطاقة تدبر -->
+                    <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <!-- بطاقة جرّب المسبحة التفاعلية -->
+                        <div class="ehsan-card-gold rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-gold">جرّب المسبحة</span>
+                                <button type="button" onclick="resetQuickTasbih()" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 cursor-pointer">
+                                    تصفير
+                                </button>
+                            </div>
+
+                            <select id="hero-tasbih-select" onchange="resetQuickTasbih()" class="w-full bg-night border border-lineGold rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                                <option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</option>
+                                <option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</option>
+                                <option value="لَا إِلَهَ إِلَّا اللَّهُ">لَا إِلَهَ إِلَّا اللَّهُ</option>
+                                <option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</option>
+                                <option value="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ</option>
+                            </select>
+
+                            <button type="button" onclick="tapQuickTasbih()" class="w-28 h-28 mx-auto rounded-full bg-gradient-to-b from-goldSoft via-gold to-amber-700 p-1 shadow-lg active:scale-95 transition-transform cursor-pointer">
+                                <div class="w-full h-full rounded-full bg-night flex flex-col items-center justify-center">
+                                    <span id="hero-tasbih-count" class="text-3xl font-black text-gold">0</span>
+                                    <span class="text-[11px] text-slate-400">اضغط للتسبيح</span>
+                                </div>
+                            </button>
+
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 border-t border-white/10 pt-2.5">
+                                <span>دورة 33: <strong id="hero-tasbih-rounds" class="text-white">0</strong></span>
+                                <span>المجموع: <strong id="hero-tasbih-total" class="text-emerald-400">0</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- بطاقة الأذان والمواقيت والعدّاد -->
+                        <div class="ehsan-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-emerald-300">الأذان والمواقيت</span>
+                                <button type="button" onclick="openCityModal()" class="text-[11px] px-2.5 py-1 rounded-lg bg-gold/15 text-gold font-bold hover:bg-gold/25 cursor-pointer">
+                                    تغيير المدينة
+                                </button>
+                            </div>
+
+                            <div class="bg-night/90 border border-white/10 rounded-2xl p-4 text-center space-y-1">
+                                <span id="hero-card-prayer-label" class="text-xs text-slate-400 block">الفجر بعد</span>
+                                <span id="hero-card-countdown" class="font-mono text-2xl sm:text-3xl font-black text-white block">00:00:00</span>
+                                <span id="hero-card-city-sub" class="text-[11px] text-gold font-bold block">مباشر • الكويت</span>
+                            </div>
+
+                            <div id="hero-mini-prayers" class="grid grid-cols-3 gap-1.5 text-center text-[11px]"></div>
+
+                            <a href="#today-ehsan" class="block text-center py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-200 transition-colors">
+                                عرض جدول اليوم الكامل ←
+                            </a>
+                        </div>
+
+                        <!-- بطاقة آية وتدبر عريضة -->
+                        <div class="sm:col-span-2 ehsan-card rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="space-y-1 text-center sm:text-right">
+                                <span class="text-[11px] font-bold text-gold">آية وتدبر</span>
+                                <p class="font-quran text-2xl text-white">﴿ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ﴾</p>
+                                <span class="text-xs text-slate-400">سورة البقرة • الآية 152</span>
+                            </div>
+                            <a href="#smart-reciter" class="px-4 py-2.5 rounded-xl bg-emeraldSoft/15 hover:bg-emeraldSoft/25 border border-emeraldSoft/40 text-emerald-300 text-xs font-extrabold shrink-0">
+                                تسميع وفحص النطق
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- منحنى التلال السفلية -->
+            <div class="w-full mt-10 pointer-events-none">
+                <svg viewBox="0 0 1440 110" fill="none" class="w-full h-14 sm:h-20">
+                    <path d="M0 55C380 120 820 -10 1440 65V110H0V55Z" fill="#0D111A" fill-opacity="0.8" />
+                    <path d="M0 80C520 20 980 125 1440 45V110H0V80Z" fill="#07090E" />
+                </svg>
+            </div>
+        </section>
+
+        <!-- ==================== قسم "اليوم مع إحسان" (تغيّر السماء وحركة الشمس والهلال) ==================== -->
+        <section id="today-ehsan" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+                <span class="text-xs font-bold text-gold">مواقيت الصلاة وأطوار اليوم</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-white">اليوم مع <span class="text-gold">إحسان</span></h2>
+                <p class="text-sm text-slate-400">اختر أي صلاة أو مرّر عبر القسم لمشاهدة انتقال السماء وحركة الهلال والشمس والورد الملائم للوقت</p>
+            </div>
+
+            <div id="day-sky-stage" class="sky-smooth sky-phase-fajr relative rounded-[2rem] border border-lineGold overflow-hidden p-6 sm:p-10 min-h-[500px] flex flex-col justify-between shadow-2xl">
+
+                <!-- الهلال أو الشمس المتحركة -->
+                <div id="sky-celestial-orb" class="sky-smooth absolute top-8 left-8 sm:left-16 pointer-events-none">
+                    <div id="sky-crescent" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-gold to-amber-100 shadow-[0_0_45px_rgba(229,184,91,0.45)] relative">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0C172E] absolute -top-2 -right-2"></div>
+                    </div>
+                    <div id="sky-sun" class="hidden w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-orange-500 via-amber-300 to-yellow-100 shadow-[0_0_75px_rgba(251,191,36,0.85)]"></div>
+                </div>
+
+                <!-- اسم الصلاة الخلفي الكبير -->
+                <div id="sky-watermark" class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-10">
+                    <span class="font-quran text-[110px] sm:text-[185px] font-bold text-white">الفجر</span>
+                </div>
+
+                <!-- محتوى المرحلة -->
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+
+                    <!-- أزرار الصلوات الخمس -->
+                    <div class="lg:col-span-3 flex lg:flex-col justify-center gap-2 flex-wrap">
+                        <button type="button" data-p="fajr" onclick="setSkyPhase('fajr', true)" class="sky-phase-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/45 border border-gold text-gold font-bold text-sm transition-all cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+                            <span>الفجر</span>
+                        </button>
+                        <button type="button" data-p="dhuhr" onclick="setSkyPhase('dhuhr', true)" class="sky-phase-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/25 border border-white/10 text-slate-300 hover:text-white font-bold text-sm transition-all cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                            <span>الظهر</span>
+                        </button>
+                        <button type="button" data-p="asr" onclick="setSkyPhase('asr', true)" class="sky-phase-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/25 border border-white/10 text-slate-300 hover:text-white font-bold text-sm transition-all cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                            <span>العصر</span>
+                        </button>
+                        <button type="button" data-p="maghrib" onclick="setSkyPhase('maghrib', true)" class="sky-phase-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/25 border border-white/10 text-slate-300 hover:text-white font-bold text-sm transition-all cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                            <span>المغرب</span>
+                        </button>
+                        <button type="button" data-p="isha" onclick="setSkyPhase('isha', true)" class="sky-phase-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/25 border border-white/10 text-slate-300 hover:text-white font-bold text-sm transition-all cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                            <span>العشاء</span>
+                        </button>
+                    </div>
+
+                    <!-- بطاقة الوقت والمأثور -->
+                    <div class="lg:col-span-5">
+                        <div class="ehsan-card-gold rounded-3xl p-6 space-y-4">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-3 text-xs">
+                                <span id="sky-card-tag" class="px-3 py-1 rounded-lg bg-gold/20 text-gold font-bold">الأذان • الفجر</span>
+                                <span id="sky-card-time" class="font-mono font-bold text-emerald-300">--:--</span>
+                            </div>
+                            <p id="sky-card-verse" class="font-quran text-xl sm:text-2xl text-white leading-loose text-center py-2"></p>
+                            <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
+                                <span id="sky-card-ref" class="text-slate-400"></span>
+                                <a id="sky-card-cta" href="#quran-section" class="text-gold font-bold hover:underline">انتقل للقسم ←</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- العنوان والشرح -->
+                    <div class="lg:col-span-4 text-center lg:text-right space-y-3">
+                        <span id="sky-kicker" class="text-gold font-bold text-sm block">نسائم الفجر والذكر</span>
+                        <h3 id="sky-title" class="text-3xl font-black text-white">يبدأ يومكم بأذان الفجر</h3>
+                        <p id="sky-desc" class="text-slate-200 text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- مواقيت اليوم في المدينة المختارة -->
+                <div class="relative z-10 mt-8 pt-5 border-t border-white/15">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
+                        <span class="text-slate-200 font-bold">مواقيت الصلاة اليوم في <strong id="stage-city-title" class="text-gold">الكويت</strong> (<span id="stage-hijri-label">...</span>)</span>
+                        <button type="button" onclick="openCityModal()" class="text-gold hover:underline font-bold cursor-pointer">اختر دولة أو مدينة أخرى</button>
+                    </div>
+                    <div id="stage-prayers-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+                </div>
+
+                <!-- منحنى الأفق السفلي -->
+                <div class="absolute bottom-0 inset-x-0 pointer-events-none opacity-75">
+                    <svg viewBox="0 0 1440 80" fill="none" class="w-full h-11">
+                        <path d="M0 35C440 85 960 -15 1440 45V80H0V35Z" fill="#07090E" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== المصحف الشريف والمُسمِّع الذكي وتصحيح النطق ==================== -->
+        <section id="quran-section" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <span class="text-xs font-bold text-gold">القرآن الكريم والتلاوة</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-white">المصحف الشريف والمُسمِّع الذكي</h2>
+                <p class="text-sm text-slate-400">اقرأ السور واستمع للتلاوة، واختبر حفظك ونطقك للكلمات عبر المُسمِّع الصوتي أو النصي</p>
+            </div>
+
+            <!-- المصحف الشريف -->
+            <div class="ehsan-card rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-lineGold pb-5">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select id="surah-selector" onchange="loadSurahVerses(this.value)" class="bg-night border border-lineGold rounded-xl px-4 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-gold min-w-[210px]"></select>
+                        <select id="reciter-selector" onchange="loadSurahVerses(currentSurahId)" class="bg-night border border-lineGold rounded-xl px-4 py-2.5 text-sm text-gold font-bold focus:outline-none focus:border-gold">
+                            <option value="dossary">الشيخ ياسر الدوسري</option>
+                            <option value="sudais">الشيخ عبدالرحمن السديس</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="playSurahContinuous()" class="px-5 py-2.5 rounded-xl bg-emeraldSoft hover:bg-emerald-400 text-night font-extrabold text-sm transition-colors cursor-pointer">
+                            تشغيل السورة
+                        </button>
+                        <button type="button" onclick="stopQuranAudio()" class="px-4 py-2.5 rounded-xl bg-night border border-lineGold text-slate-300 hover:text-white text-sm font-bold cursor-pointer">
+                            إيقاف
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-night/90 border border-lineGold rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <span id="quran-player-status" class="text-xs font-bold text-gold">اختر آية للاستماع أو اضغط تشغيل السورة</span>
+                    <audio id="quran-audio-player" controls class="h-9 w-full sm:w-96"></audio>
+                </div>
+
+                <div id="surah-basmala" class="text-center font-quran text-2xl sm:text-3xl text-gold py-1">
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </div>
+
+                <div id="surah-verses-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- المُسمِّع الذكي وتصحيح النطق -->
+            <div id="smart-reciter" class="ehsan-card-gold rounded-[2rem] p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-lineGold pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-bold">تسميع وتصحيح النطق</span>
+                        <h3 class="text-2xl font-black text-white mt-1.5">المُسمِّع الذكي للآيات</h3>
+                        <p class="text-xs text-slate-400 mt-1">اقرأ الآية بصوتك عبر الميكروفون أو اكتبها ليحدد النظام الكلمات الصحيحة باللون الأخضر والكلمات الخاطئة أو الناقصة بالأحمر</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <select id="reciter-surah-select" onchange="loadReciterSurahAyahs(this.value)" class="bg-night border border-lineGold rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-gold"></select>
+                        <select id="reciter-ayah-select" onchange="pickReciterAyah(this.value)" class="bg-night border border-lineGold rounded-xl px-3.5 py-2.5 text-sm text-gold font-bold focus:outline-none focus:border-gold"></select>
+                    </div>
+                </div>
+
+                <div class="bg-night/90 border border-lineGold rounded-2xl p-6 space-y-4 text-center">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="listenToTargetAyah()" class="px-4 py-1.5 rounded-xl bg-emeraldSoft/15 hover:bg-emeraldSoft/25 border border-emeraldSoft/40 text-emerald-300 text-xs font-bold cursor-pointer">
+                            استماع للآية المستهدفة
+                        </button>
+                        <button type="button" onclick="toggleTargetAyahMask()" id="mask-ayah-btn" class="px-4 py-1.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-lineGold text-gold text-xs font-bold cursor-pointer">
+                            إخفاء النص لاختبار الحفظ
+                        </button>
+                    </div>
+
+                    <p id="target-ayah-display" class="font-quran text-2xl sm:text-4xl text-white leading-loose py-2">
+                        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                    </p>
+                </div>
+
+                <div class="flex flex-col items-center gap-4">
+                    <button type="button" id="reciter-mic-btn" onclick="toggleVoiceRecitation()" class="w-20 h-20 rounded-full bg-gradient-to-br from-emeraldSoft to-teal-700 hover:scale-105 text-white flex items-center justify-center shadow-xl transition-transform cursor-pointer">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                        </svg>
+                    </button>
+                    <p id="reciter-mic-status" class="text-sm font-bold text-slate-300">اضغط على الميكروفون وابدأ التلاوة باللغة العربية</p>
+
+                    <div class="w-full max-w-2xl flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="reciter-manual-input" placeholder="أو اكتب التلاوة هنا لفحص نطق الكلمات..." class="flex-1 bg-night border border-lineGold rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-gold" />
+                        <button type="button" onclick="runManualRecitationCheck()" class="px-6 py-3 rounded-xl bg-gold hover:bg-goldSoft text-night font-extrabold text-sm cursor-pointer">
+                            فحص النطق
+                        </button>
+                    </div>
+                </div>
+
+                <div id="reciter-result-panel" class="hidden bg-night border border-lineGold rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                        <span class="font-bold text-white text-sm">نتيجة مقارنة الكلمات:</span>
+                        <span class="px-3.5 py-1 rounded-xl bg-gold/15 text-gold font-extrabold text-sm">دقة التلاوة: <span id="reciter-score-pct">0%</span></span>
+                    </div>
+
+                    <div id="reciter-words-comparison" class="flex flex-wrap justify-center gap-2.5 font-quran text-2xl sm:text-3xl py-2"></div>
+
+                    <div class="bg-card/80 rounded-xl p-3.5 text-xs text-slate-300 border border-white/5">
+                        <span class="text-slate-400 font-bold">ما تم التقاطه / إدخاله: </span>
+                        <span id="reciter-captured-text" class="text-white font-semibold"></span>
+                    </div>
+
+                    <p id="reciter-wrong-words-note" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-3.5"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== موسوعة الصحيحين (صحيح البخاري وصحيح مسلم) ==================== -->
+        <section id="hadith-section" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="ehsan-card rounded-[2rem] p-6 sm:p-10 space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-lineGold pb-6">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-bold">صحيح البخاري وصحيح مسلم</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">موسوعة الصحيحين والسنّة</h2>
+                        <p class="text-sm text-slate-400">أحاديث صحيحة مخرّجة حصرياً من صحيحي الإمام البخاري والإمام مسلم</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <input type="text" id="hadith-search-box" oninput="renderHadithList()" placeholder="ابحث في الحديث أو الراوي..." class="bg-night border border-lineGold rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold min-w-[220px]" />
+                        <select id="hadith-source-select" onchange="renderHadithList()" class="bg-night border border-lineGold rounded-xl px-4 py-2.5 text-sm text-gold font-bold focus:outline-none focus:border-gold">
+                            <option value="all">الصحيحان معاً</option>
+                            <option value="صحيح البخاري">صحيح البخاري</option>
+                            <option value="صحيح مسلم">صحيح مسلم</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="hadith-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== بنك الأسئلة القرآنية والدينية اللانهائي (بدون تكرار) ==================== -->
+        <section id="quiz-section" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="ehsan-card-gold rounded-[2rem] p-6 sm:p-10 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-lineGold pb-6">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-emeraldSoft/15 text-emerald-300 text-xs font-bold">توليد مستمر دون تكرار</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">بنك الأسئلة القرآنية والدينية</h2>
+                        <p class="text-sm text-slate-400">أسئلة متجددة من القرآن الكريم وصحيحي البخاري ومسلم مع حفظ الأسئلة المجابة لمنع تكرارها</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="bg-night border border-lineGold px-4 py-2 rounded-2xl text-center">
+                            <span class="text-[11px] text-slate-400 block">النقاط</span>
+                            <strong id="quiz-stat-score" class="text-lg text-gold">0</strong>
+                        </div>
+                        <div class="bg-night border border-lineGold px-4 py-2 rounded-2xl text-center">
+                            <span class="text-[11px] text-slate-400 block">السلسلة</span>
+                            <strong id="quiz-stat-streak" class="text-lg text-emerald-400">0</strong>
+                        </div>
+                        <div class="bg-night border border-lineGold px-4 py-2 rounded-2xl text-center">
+                            <span class="text-[11px] text-slate-400 block">المحفوظة</span>
+                            <strong id="quiz-stat-done" class="text-lg text-white">0</strong>
+                        </div>
+                        <button type="button" onclick="clearQuizProgress()" class="px-3.5 py-2.5 rounded-2xl bg-night border border-lineGold text-xs font-bold text-slate-300 hover:text-red-300 cursor-pointer">
+                            تصفير السجل
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-qmode="all" onclick="switchQuizMode('all')" class="qmode-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-gold text-night cursor-pointer">متنوع (قرآن وصحيحين)</button>
+                        <button type="button" data-qmode="quran" onclick="switchQuizMode('quran')" class="qmode-btn px-4 py-2 rounded-xl text-xs font-bold bg-night text-slate-300 border border-lineGold hover:border-gold cursor-pointer">أسئلة قرآنية</button>
+                        <button type="button" data-qmode="hadith" onclick="switchQuizMode('hadith')" class="qmode-btn px-4 py-2 rounded-xl text-xs font-bold bg-night text-slate-300 border border-lineGold hover:border-gold cursor-pointer">أسئلة الصحيحين</button>
+                    </div>
+
+                    <select id="quiz-level-select" onchange="loadNextNonRepeatingQuestion()" class="bg-night border border-lineGold rounded-xl px-3.5 py-2 text-xs font-bold text-gold focus:outline-none focus:border-gold">
+                        <option value="all">جميع المستويات</option>
+                        <option value="easy">سهل</option>
+                        <option value="medium">متوسط</option>
+                        <option value="hard">متقدم</option>
+                    </select>
+                </div>
+
+                <div class="bg-night/90 border border-lineGold rounded-2xl p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="quiz-card-badge" class="px-3 py-1 rounded-lg bg-gold/15 text-gold font-bold">القرآن الكريم</span>
+                        <span id="quiz-card-serial" class="font-mono text-slate-500">#1</span>
+                    </div>
+
+                    <h3 id="quiz-card-question" class="text-lg sm:text-xl font-extrabold text-white">جاري تحضير السؤال...</h3>
+
+                    <div id="quiz-card-quote" class="font-quran text-2xl sm:text-3xl text-goldSoft bg-card/80 border border-white/5 rounded-2xl p-5 text-center leading-loose"></div>
+
+                    <div id="quiz-card-choices" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+                    <div id="quiz-card-explanation" class="hidden rounded-2xl p-4 text-sm border"></div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="loadNextNonRepeatingQuestion()" class="px-6 py-3 rounded-xl bg-emeraldSoft hover:bg-emerald-400 text-night font-extrabold text-sm transition-colors cursor-pointer">
+                            السؤال التالي ←
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== قسم باركود ورابط النشر لمختلف الأجهزة ==================== -->
+        <section id="share-qr-section" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="ehsan-card-gold rounded-[2rem] p-6 sm:p-10 space-y-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-lineGold pb-6">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-bold">مشاركة سريعة ومسح مباشر</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">باركود ورابط النشر</h2>
+                        <p class="text-sm text-slate-400 mt-1">احصل على باركود (QR Code) ورابط جاهز لمشاركة منصة إحسان على الآيفون، سامسونج والأندرويد، ويندوز، وماك بوك</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-xl bg-night border border-lineGold text-emerald-300">iPhone / iPad</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-night border border-lineGold text-emerald-300">Samsung / Android</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-night border border-lineGold text-gold">Windows PC</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-night border border-lineGold text-gold">MacBook</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+                    <!-- خانة الرابط وأزرار النسخ والنشر -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="space-y-2">
+                            <label for="publish-url-input" class="block text-xs font-extrabold text-gold">رابط النشر (GitHub Pages / Vercel / Netlify أو أي رابط مباشر)</label>
+                            <div class="flex flex-col sm:flex-row gap-2.5">
+                                <input type="url" id="publish-url-input" dir="ltr" oninput="onPublishUrlInput()" placeholder="https://your-site.netlify.app أو https://username.github.io/ehsan" class="flex-1 bg-night border border-lineGold rounded-2xl px-4 py-3.5 text-sm text-white font-mono focus:outline-none focus:border-gold text-left" />
+                                <button type="button" onclick="applyPublishUrlUpdate()" class="px-5 py-3.5 rounded-2xl bg-card hover:bg-cardAlt border border-gold text-gold font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer">
+                                    تحديث الباركود
+                                </button>
+                                <button type="button" onclick="resetPublishUrlToCurrent()" class="px-4 py-3.5 rounded-2xl bg-card hover:bg-cardAlt border border-lineGold text-slate-200 font-bold text-xs sm:text-sm shrink-0 cursor-pointer">
+                                    الرابط الحالي
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" onclick="copyPublishLink()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-l from-goldSoft to-gold hover:brightness-110 text-night font-extrabold text-sm shadow-lg cursor-pointer">
+                                نسخ الرابط
+                            </button>
+                            <button type="button" onclick="downloadQrCodePng()" class="px-6 py-3.5 rounded-2xl bg-emeraldSoft/15 hover:bg-emeraldSoft/25 border border-emeraldSoft/40 text-emerald-300 font-extrabold text-sm cursor-pointer">
+                                تحميل الباركود PNG
+                            </button>
+                        </div>
+
+                        <!-- تنبيه مهم حول الروابط المحلية مقابل روابط الاستضافة المباشرة -->
+                        <div id="local-file-notice" class="hidden rounded-2xl p-4 text-xs sm:text-sm bg-amber-500/10 border border-amber-400/40 text-amber-200 leading-relaxed">
+                            <strong class="block text-gold mb-1">تنبيه مهم لفتح الرابط من أجهزة أخرى:</strong>
+                            إذا كان الرابط يبدأ بـ <code class="font-mono text-white">file://</code> فهو يعمل على جهازك المحلي فقط. لكي يفتح الرابط والباركود من أي جهاز آخر (آيفون، سامسونج/أندرويد، ويندوز، ماك بوك)، ارفع ملف <code class="font-mono text-white">index.html</code> على استضافة مجانية مثل <strong>GitHub Pages</strong> أو <strong>Netlify Drop</strong> أو <strong>Vercel</strong>، ثم الصق الرابط العام في الحقل واضغط <strong>تحديث الباركود</strong>.
+                        </div>
+
+                        <div class="bg-night/80 border border-white/10 rounded-2xl p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                            <p class="font-extrabold text-white">خطوات النشر المجاني وفتح الرابط على كل الأجهزة:</p>
+                            <p>1. <strong>النشر المجاني:</strong> ارفع ملف <code class="font-mono text-gold">index.html</code> إلى <strong>Netlify Drop</strong> (سحب وإفلات مباشرة) أو <strong>GitHub Pages</strong> أو <strong>Vercel</strong> للحصول على رابط <code class="font-mono text-emerald-300">https://</code> عام وسريع.</p>
+                            <p>2. <strong>تحديث الباركود:</strong> الصق الرابط العام في الخانة أعلاه واضغط <strong>تحديث الباركود</strong> ثم انسخ الرابط أو حمّل الباركود PNG.</p>
+                            <p>3. <strong>الفتح على جميع الأجهزة:</strong> امسح الباركود بكاميرا <strong>الآيفون</strong> أو <strong>سامسونج/أندرويد</strong> أو افتح الرابط في متصفح <strong>ويندوز</strong> و<strong>ماك بوك</strong>؛ والموقع متجاوب بالكامل بدون تمرير أفقي.</p>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة عرض الباركود -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-gold/50 flex flex-col items-center justify-center space-y-3">
+                            <canvas id="ehsan-qr-canvas" width="256" height="256" class="w-56 h-56 sm:w-64 sm:h-64 block rounded-xl bg-white"></canvas>
+                            <span class="text-xs font-extrabold text-slate-800">امسح الباركود لفتح منصة إحسان</span>
+                        </div>
+                        <div class="mt-3 w-full max-w-sm bg-night/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-center space-y-1">
+                            <span class="block text-[11px] text-slate-400">الرابط النشط حالياً:</span>
+                            <p id="qr-active-url-caption" dir="ltr" class="text-xs font-mono text-gold break-all"></p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== الأسئلة الشائعة ==================== -->
+        <section id="faq-section" class="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <div class="text-center mb-8 space-y-2">
+                <span class="text-xs font-bold text-gold">استفسارات شائعة</span>
+                <h2 class="text-3xl font-black text-white">الأسئلة الشائعة حول منصة إحسان</h2>
+            </div>
+
+            <div id="faq-accordion-list" class="space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- التذييل -->
+    <footer class="relative z-10 border-t border-lineGold bg-night/95 py-8 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-1.5">
+            <p class="font-quran text-2xl text-gold">﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾</p>
+            <p class="text-sm font-bold text-white">منصة إحسان الإسلامية</p>
+            <p class="text-xs text-slate-500">القرآن الكريم • المُسمِّع الذكي • صحيح البخاري ومسلم • الأسئلة اللانهائية • مواقيت الأذان • المسبحة والأذكار</p>
+        </div>
+    </footer>
+
+    <!-- ==================== السكربت الكامل لمنصة إحسان ==================== -->
+    <script>
+        let toastTimeout = null;
+        function notifyUser(msg) {
+            const box = document.getElementById('ehsan-toast');
+            const label = document.getElementById('ehsan-toast-msg');
+            if (!box || !label) return;
+            label.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => box.classList.add('hidden'), 2800);
+        }
+
+        function toggleMobileNav() {
+            document.getElementById('mobile-nav-drawer')?.classList.toggle('hidden');
+        }
+
+        function normalizeWord(str) {
+            return (str || '')
+                .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ؤ/g, 'و')
+                .replace(/ئ/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[^\u0621-\u064A]/g, '')
+                .trim();
+        }
+
+        // ==================== 1. السماء والنجوم والشهب ====================
+        function startStarfieldSky() {
+            const canvas = document.getElementById('ehsan-sky-canvas');
+            const ctx = canvas.getContext('2d');
+            let w = 0, h = 0;
+            let stars = [];
+            let meteors = [];
+
+            function handleResize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+                const numStars = Math.min(150, Math.max(55, Math.floor((w * h) / 10000)));
+                stars = Array.from({ length: numStars }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 1.45 + 0.35,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.018 + 0.006
+                }));
+            }
+
+            window.addEventListener('resize', handleResize);
+            handleResize();
+
+            function drawLoop() {
+                ctx.clearRect(0, 0, w, h);
+
+                for (const s of stars) {
+                    s.phase += s.speed;
+                    const alpha = 0.22 + Math.abs(Math.sin(s.phase)) * 0.72;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(248, 240, 210, ${alpha.toFixed(3)})`;
+                    ctx.fill();
+                }
+
+                if (meteors.length < 2 && Math.random() < 0.01) {
+                    meteors.push({
+                        x: Math.random() * w * 0.75 + w * 0.15,
+                        y: Math.random() * h * 0.28,
+                        vx: -(Math.random() * 7 + 5),
+                        vy: Math.random() * 3.5 + 2.5,
+                        alpha: 1
+                    });
+                }
+
+                for (let i = meteors.length - 1; i >= 0; i--) {
+                    const m = meteors[i];
+                    const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 6, m.y - m.vy * 6);
+                    grad.addColorStop(0, `rgba(229, 184, 91, ${m.alpha})`);
+                    grad.addColorStop(1, 'rgba(229, 184, 91, 0)');
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(m.x, m.y);
+                    ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6);
+                    ctx.stroke();
+
+                    m.x += m.vx;
+                    m.y += m.vy;
+                    m.alpha -= 0.014;
+                    if (m.alpha <= 0) meteors.splice(i, 1);
+                }
+
+                requestAnimationFrame(drawLoop);
+            }
+            drawLoop();
+        }
+
+        // ==================== 2. المسبحة السريعة في البطاقة الرئيسية ====================
+        let quickTasbihCount = 0;
+        let quickTasbihTotal = 0;
+
+        function tapQuickTasbih() {
+            quickTasbihCount++;
+            quickTasbihTotal++;
+            renderQuickTasbih();
+        }
+
+        function resetQuickTasbih() {
+            quickTasbihCount = 0;
+            renderQuickTasbih();
+        }
+
+        function renderQuickTasbih() {
+            document.getElementById('hero-tasbih-count').textContent = quickTasbihCount;
+            document.getElementById('hero-tasbih-rounds').textContent = Math.floor(quickTasbihCount / 33);
+            document.getElementById('hero-tasbih-total').textContent = quickTasbihTotal;
+        }
+
+        // ==================== 3. مواقيت الأذان لكل الدول وقسم "اليوم مع إحسان" ====================
+        const COUNTRIES_DATA = [
+            { countryAr: 'الكويت', cities: [
+                { ar: 'الكويت', lat: 29.3759, lon: 47.9774 },
+                { ar: 'حولي', lat: 29.3328, lon: 48.0286 },
+                { ar: 'الأحمدي', lat: 29.0769, lon: 48.0838 },
+                { ar: 'الجهراء', lat: 29.3375, lon: 47.6581 }
+            ]},
+            { countryAr: 'السعودية', cities: [
+                { ar: 'مكة المكرمة', lat: 21.3891, lon: 39.8579 },
+                { ar: 'المدينة المنورة', lat: 24.5247, lon: 39.5692 },
+                { ar: 'الرياض', lat: 24.7136, lon: 46.6753 },
+                { ar: 'جدة', lat: 21.4858, lon: 39.1925 }
+            ]},
+            { countryAr: 'الإمارات', cities: [
+                { ar: 'دبي', lat: 25.2048, lon: 55.2708 },
+                { ar: 'أبوظبي', lat: 24.4539, lon: 54.3773 }
+            ]},
+            { countryAr: 'قطر', cities: [{ ar: 'الدوحة', lat: 25.2854, lon: 51.5310 }] },
+            { countryAr: 'البحرين', cities: [{ ar: 'المنامة', lat: 26.2285, lon: 50.5860 }] },
+            { countryAr: 'عُمان', cities: [{ ar: 'مسقط', lat: 23.5880, lon: 58.3829 }] },
+            { countryAr: 'مصر', cities: [
+                { ar: 'القاهرة', lat: 30.0444, lon: 31.2357 },
+                { ar: 'الإسكندرية', lat: 31.2001, lon: 29.9187 }
+            ]},
+            { countryAr: 'الأردن', cities: [{ ar: 'عمّان', lat: 31.9454, lon: 35.9284 }] },
+            { countryAr: 'فلسطين', cities: [{ ar: 'القدس', lat: 31.7683, lon: 35.2137 }] },
+            { countryAr: 'العراق', cities: [{ ar: 'بغداد', lat: 33.3152, lon: 44.3661 }] },
+            { countryAr: 'المغرب', cities: [{ ar: 'الرباط', lat: 34.0209, lon: -6.8416 }] },
+            { countryAr: 'الجزائر', cities: [{ ar: 'الجزائر', lat: 36.7538, lon: 3.0588 }] },
+            { countryAr: 'تونس', cities: [{ ar: 'تونس', lat: 36.8065, lon: 10.1815 }] },
+            { countryAr: 'تركيا', cities: [{ ar: 'إسطنبول', lat: 41.0082, lon: 28.9784 }] },
+            { countryAr: 'بريطانيا', cities: [{ ar: 'لندن', lat: 51.5072, lon: -0.1276 }] },
+            { countryAr: 'فرنسا', cities: [{ ar: 'باريس', lat: 48.8566, lon: 2.3522 }] },
+            { countryAr: 'أمريكا', cities: [{ ar: 'نيويورك', lat: 40.7128, lon: -74.0060 }] },
+            { countryAr: 'ماليزيا', cities: [{ ar: 'كوالالمبور', lat: 3.1390, lon: 101.6869 }] }
+        ];
+
+        const SKY_PHASES_CONFIG = {
+            fajr: {
+                ar: 'الفجر',
+                key: 'Fajr',
+                bgClass: 'sky-phase-fajr',
+                showSun: false,
+                orbPos: { top: '34px', left: '72%' },
+                kicker: 'نسائم الفجر والذكر',
+                title: 'يبدأ يومكم بأذان الفجر',
+                desc: 'تنبيه لطيف مع إشراقة الفجر، وفرصة مباركة لركعتي الفجر وتلاوة ورد الصباح.',
+                verse: '﴿ أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَىٰ غَسَقِ اللَّيْلِ وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا ﴾',
+                ref: 'سورة الإسراء • آية 78',
+                ctaHref: '#quran-section',
+                ctaLabel: 'اقرأ ورد الفجر ←'
+            },
+            dhuhr: {
+                ar: 'الظهر',
+                key: 'Dhuhr',
+                bgClass: 'sky-phase-dhuhr',
+                showSun: true,
+                orbPos: { top: '24px', left: '48%' },
+                kicker: 'منتصف النهار والسكينة',
+                title: 'آية تنير منتصف النهار',
+                desc: 'وقفة إيمانية في منتصف النهار لتجديد النية والمحافظة على الصلاة في وقتها.',
+                verse: '﴿ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ﴾',
+                ref: 'سورة البقرة • آية 255',
+                ctaHref: '#quran-section',
+                ctaLabel: 'افتح المصحف ←'
+            },
+            asr: {
+                ar: 'العصر',
+                key: 'Asr',
+                bgClass: 'sky-phase-asr',
+                showSun: true,
+                orbPos: { top: '38px', left: '24%' },
+                kicker: 'أذكار المساء وصلاة العصر',
+                title: 'أذكار المساء في وقتها',
+                desc: 'تذكير بأذكار المساء والمحافظة على صلاة العصر التي هي الصلاة الوسطى.',
+                verse: '﴿ حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ وَقُومُوا لِلَّهِ قَانِتِينَ ﴾',
+                ref: 'سورة البقرة • آية 238',
+                ctaHref: '#quiz-section',
+                ctaLabel: 'اختبر معلوماتك ←'
+            },
+            maghrib: {
+                ar: 'المغرب',
+                key: 'Maghrib',
+                bgClass: 'sky-phase-maghrib',
+                showSun: true,
+                orbPos: { top: '60px', left: '16%' },
+                kicker: 'حديث يُقرأ مع الغروب',
+                title: 'ذكر الله عند الغروب والمغرب',
+                desc: 'مع غروب الشمس وبداية المغرب، يزداد الأنس بالذكر والتسبيح والسنّة النبوية.',
+                verse: '«كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي المِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ العَظِيمِ»',
+                ref: 'صحيح البخاري وصحيح مسلم',
+                ctaHref: '#hadith-section',
+                ctaLabel: 'موسوعة الصحيحين ←'
+            },
+            isha: {
+                ar: 'العشاء',
+                key: 'Isha',
+                bgClass: 'sky-phase-isha',
+                showSun: false,
+                orbPos: { top: '30px', left: '76%' },
+                kicker: 'هدوء الليل والطمأنينة',
+                title: 'ختام اليوم بسكينة العشاء',
+                desc: 'سكينة الليل والنجوم، ومراجعة التسميع والأسئلة قبل المنام.',
+                verse: '﴿ آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ ﴾',
+                ref: 'سورة البقرة • آية 285',
+                ctaHref: '#smart-reciter',
+                ctaLabel: 'المُسمِّع الذكي ←'
+            }
+        };
+
+        let activeCity = { ar: 'الكويت', lat: 29.3759, lon: 47.9774 };
+        let prayerTimesMap = { Fajr: '05:02', Sunrise: '06:22', Dhuhr: '11:42', Asr: '14:35', Maghrib: '16:52', Isha: '18:15' };
+        let hijriString = '';
+        let currentSkyPhase = 'fajr';
+        let userSelectedPhase = false;
+
+        function initLocationSystem() {
+            const cSel = document.getElementById('country-dropdown');
+            if (!cSel) return;
+            cSel.innerHTML = COUNTRIES_DATA.map((c, i) => `<option value="${i}">${c.countryAr}</option>`).join('');
+            fillCitiesDropdown(0);
+        }
+
+        function fillCitiesDropdown(countryIndex) {
+            const cObj = COUNTRIES_DATA[countryIndex] || COUNTRIES_DATA[0];
+            const citySel = document.getElementById('city-dropdown');
+            if (!citySel) return;
+            citySel.innerHTML = cObj.cities.map((city, j) => `<option value="${countryIndex}:${j}">${city.ar}</option>`).join('');
+            if (cObj.cities[0]) {
+                applyLocation(cObj.cities[0]);
+            }
+        }
+
+        function onCountrySelectChange(val) {
+            fillCitiesDropdown(Number(val));
+        }
+
+        function onCitySelectChange(val) {
+            const [cIdx, cityIdx] = String(val).split(':').map(Number);
+            const city = COUNTRIES_DATA[cIdx]?.cities[cityIdx];
+            if (city) applyLocation(city);
+        }
+
+        async function searchGlobalCity() {
+            const q = document.getElementById('search-any-city-input')?.value.trim();
+            if (!q) {
+                notifyUser('اكتب اسم مدينة للبحث');
+                return;
+            }
+            try {
+                const resp = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(q)}&country=${encodeURIComponent(q)}&method=4`);
+                const json = await resp.json();
+                if (json.code === 200 && json.data?.timings) {
+                    activeCity = {
+                        ar: q,
+                        lat: json.data.meta?.latitude || activeCity.lat,
+                        lon: json.data.meta?.longitude || activeCity.lon
+                    };
+                    ingestTimingsPayload(json.data);
+                    notifyUser(`تم تحديث المواقيت لمدينة ${q}`);
+                } else {
+                    notifyUser('لم يتم العثور على المدينة، جرّب اسماً آخر');
+                }
+            } catch {
+                notifyUser('تعذّر الوصول لخدمة المواقيت حالياً');
+            }
+        }
+
+        function detectGPSLocation() {
+            if (!navigator.geolocation) {
+                notifyUser('المتصفح لا يدعم تحديد الموقع');
+                return;
+            }
+            notifyUser('جاري تحديد موقعك...');
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    activeCity = { ar: 'موقعي الحالي', lat: pos.coords.latitude, lon: pos.coords.longitude };
+                    await fetchTimingsForCoords(activeCity.lat, activeCity.lon);
+                    notifyUser('تم تحديد الموقع وتحديث المواقيت');
+                },
+                () => notifyUser('تعذّر الوصول للموقع')
+            );
+        }
+
+        function applyLocation(cityObj) {
+            activeCity = { ...cityObj };
+            fetchTimingsForCoords(cityObj.lat, cityObj.lon);
+        }
+
+        function localFallbackTimings(lat, lon) {
+            const now = new Date();
+            const tz = -now.getTimezoneOffset() / 60;
+            const noon = 12 + tz - lon / 15;
+            const fmt = (hrs) => {
+                const n = ((hrs % 24) + 24) % 24;
+                const h = Math.floor(n);
+                const m = Math.round((n - h) * 60);
+                return `${String(h === 24 ? 0 : h).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+            };
+            return {
+                Fajr: fmt(noon - 6.8),
+                Sunrise: fmt(noon - 5.6),
+                Dhuhr: fmt(noon),
+                Asr: fmt(noon + 3.1),
+                Maghrib: fmt(noon + 5.3),
+                Isha: fmt(noon + 6.7)
+            };
+        }
+
+        async function fetchTimingsForCoords(lat, lon) {
+            prayerTimesMap = localFallbackTimings(lat, lon);
+            renderAllPrayerWidgets();
+
+            try {
+                const d = new Date();
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const yyyy = d.getFullYear();
+                const resp = await fetch(`https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${lat}&longitude=${lon}&method=4`);
+                const json = await resp.json();
+                if (json.code === 200 && json.data?.timings) {
+                    ingestTimingsPayload(json.data);
+                }
+            } catch {
+                // الاحتفاظ بالقيم المحلية
+            }
+        }
+
+        function ingestTimingsPayload(data) {
+            const t = data.timings;
+            const clean = (s) => (s || '00:00').split(' ')[0].slice(0, 5);
+            prayerTimesMap = {
+                Fajr: clean(t.Fajr),
+                Sunrise: clean(t.Sunrise),
+                Dhuhr: clean(t.Dhuhr),
+                Asr: clean(t.Asr),
+                Maghrib: clean(t.Maghrib),
+                Isha: clean(t.Isha)
+            };
+            if (data.date?.hijri) {
+                const h = data.date.hijri;
+                hijriString = `${h.day} ${h.month?.ar || ''} ${h.year} هـ`;
+            }
+            renderAllPrayerWidgets();
+        }
+
+        function renderAllPrayerWidgets() {
+            const cname = activeCity.ar;
+            document.getElementById('top-city-label').textContent = cname;
+            document.getElementById('hero-city-name').textContent = cname;
+            document.getElementById('hero-card-city-sub').textContent = `مباشر • ${cname}`;
+            document.getElementById('stage-city-title').textContent = cname;
+            document.getElementById('stage-hijri-label').textContent = hijriString || 'التقويم الهجري';
+
+            const rows = [
+                { key: 'Fajr', ar: 'الفجر' },
+                { key: 'Sunrise', ar: 'الشروق' },
+                { key: 'Dhuhr', ar: 'الظهر' },
+                { key: 'Asr', ar: 'العصر' },
+                { key: 'Maghrib', ar: 'المغرب' },
+                { key: 'Isha', ar: 'العشاء' }
+            ];
+
+            document.getElementById('stage-prayers-grid').innerHTML = rows.map(r => `
+                <div class="bg-black/35 border border-white/10 rounded-2xl p-3 text-center">
+                    <span class="text-xs text-slate-300 block">${r.ar}</span>
+                    <strong class="font-mono text-base sm:text-lg text-gold">${prayerTimesMap[r.key] || '--:--'}</strong>
+                </div>
+            `).join('');
+
+            document.getElementById('modal-timings-grid').innerHTML = rows.map(r => `
+                <div class="bg-night/90 border border-white/10 rounded-xl p-2 text-center">
+                    <span class="text-[11px] text-slate-400 block">${r.ar}</span>
+                    <strong class="font-mono text-xs text-gold">${prayerTimesMap[r.key] || '--:--'}</strong>
+                </div>
+            `).join('');
+
+            document.getElementById('hero-mini-prayers').innerHTML = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].slice(0, 3).map(k => {
+                const arMap = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
+                return `<div class="bg-night/80 rounded-xl py-1.5 px-2 border border-white/5"><span class="text-slate-400 block text-[10px]">${arMap[k]}</span><span class="font-mono text-gold font-bold">${prayerTimesMap[k]}</span></div>`;
+            }).join('');
+
+            if (!userSelectedPhase) {
+                const nxt = computeNextPrayer();
+                const mapToPhase = { Fajr: 'fajr', Dhuhr: 'dhuhr', Asr: 'asr', Maghrib: 'maghrib', Isha: 'isha' };
+                setSkyPhase(mapToPhase[nxt.key] || 'fajr', false);
+            } else {
+                refreshSkyClock();
+            }
+        }
+
+        function computeNextPrayer() {
+            const list = [
+                { key: 'Fajr', ar: 'الفجر' },
+                { key: 'Dhuhr', ar: 'الظهر' },
+                { key: 'Asr', ar: 'العصر' },
+                { key: 'Maghrib', ar: 'المغرب' },
+                { key: 'Isha', ar: 'العشاء' }
+            ];
+            const now = new Date();
+            const nowS = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+            for (const p of list) {
+                const [hh, mm] = (prayerTimesMap[p.key] || '00:00').split(':').map(Number);
+                const sec = hh * 3600 + mm * 60;
+                if (sec > nowS) {
+                    return { ...p, timeStr: prayerTimesMap[p.key], diffSec: sec - nowS };
+                }
+            }
+            const [fH, fM] = (prayerTimesMap.Fajr || '05:00').split(':').map(Number);
+            const diff = (24 * 3600 - nowS) + (fH * 3600 + fM * 60);
+            return { key: 'Fajr', ar: 'الفجر', timeStr: prayerTimesMap.Fajr, diffSec: diff };
+        }
+
+        function tickPrayerClocks() {
+            const nxt = computeNextPrayer();
+            const rem = Math.max(0, nxt.diffSec);
+            const h = Math.floor(rem / 3600);
+            const m = Math.floor((rem % 3600) / 60);
+            const s = rem % 60;
+            const str = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+            document.getElementById('top-next-prayer').textContent = nxt.ar;
+            document.getElementById('top-countdown-timer').textContent = str;
+            document.getElementById('hero-next-prayer-time').textContent = nxt.timeStr;
+            document.getElementById('hero-card-prayer-label').textContent = `${nxt.ar} بعد`;
+            document.getElementById('hero-card-countdown').textContent = str;
+        }
+
+        function setSkyPhase(phaseKey, manual) {
+            if (manual) userSelectedPhase = true;
+            const cfg = SKY_PHASES_CONFIG[phaseKey];
+            if (!cfg) return;
+            currentSkyPhase = phaseKey;
+
+            const stage = document.getElementById('day-sky-stage');
+            stage.className = `sky-smooth ${cfg.bgClass} relative rounded-[2rem] border border-lineGold overflow-hidden p-6 sm:p-10 min-h-[500px] flex flex-col justify-between shadow-2xl`;
+
+            const orb = document.getElementById('sky-celestial-orb');
+            if (orb && cfg.orbPos) {
+                orb.style.top = cfg.orbPos.top;
+                orb.style.left = cfg.orbPos.left;
+            }
+            document.getElementById('sky-crescent').classList.toggle('hidden', cfg.showSun);
+            document.getElementById('sky-sun').classList.toggle('hidden', !cfg.showSun);
+
+            document.getElementById('sky-watermark').innerHTML = `<span class="font-quran text-[110px] sm:text-[185px] font-bold text-white">${cfg.ar}</span>`;
+            document.getElementById('sky-card-tag').textContent = `الأذان • ${cfg.ar}`;
+            document.getElementById('sky-kicker').textContent = cfg.kicker;
+            document.getElementById('sky-title').textContent = cfg.title;
+            document.getElementById('sky-desc').textContent = cfg.desc;
+            document.getElementById('sky-card-verse').textContent = cfg.verse;
+            document.getElementById('sky-card-ref').textContent = cfg.ref;
+
+            const cta = document.getElementById('sky-card-cta');
+            cta.href = cfg.ctaHref;
+            cta.textContent = cfg.ctaLabel;
+
+            refreshSkyClock();
+
+            document.querySelectorAll('.sky-phase-btn').forEach(btn => {
+                const active = btn.dataset.p === phaseKey;
+                btn.className = active
+                    ? 'sky-phase-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/45 border border-gold text-gold font-bold text-sm transition-all cursor-pointer'
+                    : 'sky-phase-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/25 border border-white/10 text-slate-300 hover:text-white font-bold text-sm transition-all cursor-pointer';
+                const dot = btn.querySelector('span');
+                if (dot) dot.className = active ? 'w-2.5 h-2.5 rounded-full bg-gold' : 'w-2.5 h-2.5 rounded-full bg-slate-500';
+            });
+        }
+
+        function refreshSkyClock() {
+            const cfg = SKY_PHASES_CONFIG[currentSkyPhase];
+            if (cfg) {
+                document.getElementById('sky-card-time').textContent = prayerTimesMap[cfg.key] || '--:--';
+            }
+        }
+
+        function bindSkyScrollSync() {
+            const sec = document.getElementById('today-ehsan');
+            if (!sec) return;
+            const keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+            window.addEventListener('scroll', () => {
+                if (userSelectedPhase) return;
+                const r = sec.getBoundingClientRect();
+                const vh = window.innerHeight;
+                if (r.top < vh * 0.65 && r.bottom > vh * 0.25) {
+                    const ratio = Math.min(0.99, Math.max(0, (vh * 0.65 - r.top) / Math.max(1, r.height)));
+                    const idx = Math.min(keys.length - 1, Math.floor(ratio * keys.length));
+                    if (keys[idx] !== currentSkyPhase) setSkyPhase(keys[idx], false);
+                }
+            }, { passive: true });
+        }
+
+        function openCityModal() {
+            document.getElementById('city-selector-modal')?.classList.remove('hidden');
+        }
+        function closeCityModal() {
+            document.getElementById('city-selector-modal')?.classList.add('hidden');
+        }
+
+        // ==================== 4. المصحف الشريف والتلاوة الصوتية ====================
+        const OFFLINE_SURAHS = [
+            { number: 1, name: 'الفاتحة', ayahs: [
+                'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+                'الرَّحْمَٰنِ الرَّحِيمِ',
+                'مَالِكِ يَوْمِ الدِّينِ',
+                'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+                'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+                'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'
+            ]},
+            { number: 112, name: 'الإخلاص', ayahs: [
+                'قُلْ هُوَ اللَّهُ أَحَدٌ',
+                'اللَّهُ الصَّمَدُ',
+                'لَمْ يَلِدْ وَلَمْ يُولَدْ',
+                'وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ'
+            ]},
+            { number: 113, name: 'الفلق', ayahs: [
+                'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ',
+                'مِنْ شَرِّ مَا خَلَقَ',
+                'وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ',
+                'وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ',
+                'وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ'
+            ]},
+            { number: 114, name: 'الناس', ayahs: [
+                'قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
+                'مَلِكِ النَّاسِ',
+                'إِلَٰهِ النَّاسِ',
+                'مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ',
+                'الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ',
+                'مِنَ الْجِنَّةِ وَالنَّاسِ'
+            ]}
+        ];
+
+        const RECITERS_CONFIG = {
+            dossary: {
+                nameAr: 'الشيخ ياسر الدوسري',
+                everyAyahFolder: 'Dussary_128kbps',
+                mp3QuranServer: 'https://server11.mp3quran.net/yasser'
+            },
+            sudais: {
+                nameAr: 'الشيخ عبدالرحمن السديس',
+                everyAyahFolder: 'Abdurrahmaan_As-Sudais_192kbps',
+                mp3QuranServer: 'https://server11.mp3quran.net/sds'
+            }
+        };
+
+        let surahIndexList = [];
+        let activeSurahVerses = [];
+        let currentSurahId = 1;
+        let autoPlaySurah = false;
+        let autoPlayIdx = 0;
+
+        function getSelectedReciterKey() {
+            const val = document.getElementById('reciter-selector')?.value;
+            return RECITERS_CONFIG[val] ? val : 'dossary';
+        }
+
+        function buildAyahAudioUrl(reciterKey, surahNum, ayahNum) {
+            const cfg = RECITERS_CONFIG[reciterKey] || RECITERS_CONFIG.dossary;
+            const sPad = String(surahNum).padStart(3, '0');
+            const aPad = String(ayahNum).padStart(3, '0');
+            return `https://everyayah.com/data/${cfg.everyAyahFolder}/${sPad}${aPad}.mp3`;
+        }
+
+        function buildSurahAudioUrl(reciterKey, surahNum) {
+            const cfg = RECITERS_CONFIG[reciterKey] || RECITERS_CONFIG.dossary;
+            const sPad = String(surahNum).padStart(3, '0');
+            return `${cfg.mp3QuranServer}/${sPad}.mp3`;
+        }
+
+        async function initQuranModule() {
+            const sSel = document.getElementById('surah-selector');
+            const rSel = document.getElementById('reciter-surah-select');
+
+            try {
+                const resp = await fetch('https://api.alquran.cloud/v1/surah');
+                const json = await resp.json();
+                if (json.code === 200 && Array.isArray(json.data)) {
+                    surahIndexList = json.data;
+                }
+            } catch {
+                surahIndexList = [];
+            }
+
+            if (!surahIndexList.length) {
+                surahIndexList = OFFLINE_SURAHS.map(s => ({ number: s.number, name: s.name }));
+            }
+
+            const html = surahIndexList.map(s => `<option value="${s.number}">${s.number}. سورة ${s.name.replace(/^سورة\s+/, '')}</option>`).join('');
+            if (sSel) sSel.innerHTML = html;
+            if (rSel) rSel.innerHTML = html;
+
+            await loadSurahVerses(1);
+            await loadReciterSurahAyahs(1);
+        }
+
+        async function loadSurahVerses(surahNum) {
+            currentSurahId = Number(surahNum) || 1;
+            stopQuranAudio();
+            const reciterKey = getSelectedReciterKey();
+            const reciterObj = RECITERS_CONFIG[reciterKey];
+            const listEl = document.getElementById('surah-verses-list');
+            if (listEl) listEl.innerHTML = '<p class="text-center text-slate-400 py-6 text-sm">جاري تحميل الآيات...</p>';
+            document.getElementById('surah-basmala')?.classList.toggle('hidden', currentSurahId === 9);
+
+            try {
+                const resp = await fetch(`https://api.alquran.cloud/v1/surah/${currentSurahId}/quran-uthmani`);
+                const json = await resp.json();
+                if (json.code === 200 && json.data?.ayahs) {
+                    activeSurahVerses = json.data.ayahs.map(a => ({
+                        num: a.numberInSurah,
+                        text: a.text,
+                        audio: buildAyahAudioUrl(reciterKey, currentSurahId, a.numberInSurah)
+                    }));
+                    renderSurahVerses();
+                    document.getElementById('quran-player-status').textContent = `القارئ: ${reciterObj.nameAr} — اختر آية أو شغّل السورة`;
+                    return;
+                }
+            } catch {
+                // fallback
+            }
+
+            const fb = OFFLINE_SURAHS.find(s => s.number === currentSurahId) || OFFLINE_SURAHS[0];
+            activeSurahVerses = fb.ayahs.map((t, i) => ({
+                num: i + 1,
+                text: t,
+                audio: buildAyahAudioUrl(reciterKey, currentSurahId, i + 1)
+            }));
+            renderSurahVerses();
+            document.getElementById('quran-player-status').textContent = `القارئ: ${reciterObj.nameAr} — اختر آية أو شغّل السورة`;
+        }
+
+        function renderSurahVerses() {
+            const listEl = document.getElementById('surah-verses-list');
+            if (!listEl) return;
+            listEl.innerHTML = activeSurahVerses.map((v, i) => `
+                <div id="ayah-item-${i}" class="bg-night/75 hover:bg-cardAlt/75 border border-white/5 rounded-2xl p-4 sm:p-5 transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-gold/15 text-gold font-bold text-xs">آية ${v.num}</span>
+                        <button type="button" onclick="playSingleAyah(${i})" class="px-3 py-1 rounded-lg bg-emeraldSoft/15 hover:bg-emeraldSoft/25 text-emerald-300 text-xs font-bold cursor-pointer">
+                            استماع
+                        </button>
+                    </div>
+                    <p class="font-quran text-2xl sm:text-3xl text-white text-right">
+                        ${v.text} <span class="text-gold text-xl">﴿${v.num}﴾</span>
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function markPlayingAyah(idx) {
+            document.querySelectorAll('[id^="ayah-item-"]').forEach(el => el.classList.remove('ayah-active-row'));
+            if (idx >= 0) {
+                const el = document.getElementById(`ayah-item-${idx}`);
+                if (el) {
+                    el.classList.add('ayah-active-row');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        function playSingleAyah(idx) {
+            const v = activeSurahVerses[idx];
+            if (!v) return;
+            autoPlaySurah = false;
+            const reciterKey = getSelectedReciterKey();
+            const reciterName = RECITERS_CONFIG[reciterKey].nameAr;
+            const player = document.getElementById('quran-audio-player');
+            markPlayingAyah(idx);
+            document.getElementById('quran-player-status').textContent = `جاري تلاوة الآية ${v.num} بصوت ${reciterName}...`;
+            player.src = v.audio;
+            player.onerror = () => {
+                document.getElementById('quran-player-status').textContent = `تعذّر تشغيل صوت الآية ${v.num} (${reciterName})`;
+            };
+            player.play().catch(() => {
+                document.getElementById('quran-player-status').textContent = `تعذّر تشغيل الصوت لهذه الآية (${reciterName})`;
+            });
+            player.onended = () => {
+                markPlayingAyah(-1);
+                document.getElementById('quran-player-status').textContent = `انتهت تلاوة الآية ${v.num} (${reciterName})`;
+            };
+        }
+
+        function playSurahContinuous() {
+            if (!activeSurahVerses.length) return;
+            autoPlaySurah = false;
+            markPlayingAyah(0);
+            const reciterKey = getSelectedReciterKey();
+            const reciterName = RECITERS_CONFIG[reciterKey].nameAr;
+            const surahStreamUrl = buildSurahAudioUrl(reciterKey, currentSurahId);
+            const player = document.getElementById('quran-audio-player');
+            document.getElementById('quran-player-status').textContent = `جاري تشغيل السورة كاملة بصوت ${reciterName}...`;
+            player.src = surahStreamUrl;
+            player.onerror = () => {
+                autoPlaySurah = true;
+                autoPlayIdx = 0;
+                playAtSequence(0);
+            };
+            player.play().catch(() => {
+                autoPlaySurah = true;
+                autoPlayIdx = 0;
+                playAtSequence(0);
+            });
+            player.onended = () => {
+                markPlayingAyah(-1);
+                document.getElementById('quran-player-status').textContent = `اكتملت تلاوة السورة بصوت ${reciterName}`;
+            };
+        }
+
+        function playAtSequence(idx) {
+            if (!autoPlaySurah || idx >= activeSurahVerses.length) {
+                autoPlaySurah = false;
+                markPlayingAyah(-1);
+                document.getElementById('quran-player-status').textContent = 'اكتملت تلاوة السورة';
+                return;
+            }
+            const v = activeSurahVerses[idx];
+            const reciterName = RECITERS_CONFIG[getSelectedReciterKey()].nameAr;
+            const player = document.getElementById('quran-audio-player');
+            markPlayingAyah(idx);
+            document.getElementById('quran-player-status').textContent = `تلاوة متصلة (${reciterName}) • الآية ${v.num} من ${activeSurahVerses.length}`;
+            player.src = v.audio;
+            player.play().catch(() => {
+                autoPlayIdx++;
+                playAtSequence(autoPlayIdx);
+            });
+            player.onended = () => {
+                if (autoPlaySurah) {
+                    autoPlayIdx++;
+                    playAtSequence(autoPlayIdx);
+                }
+            };
+        }
+
+        function stopQuranAudio() {
+            autoPlaySurah = false;
+            const player = document.getElementById('quran-audio-player');
+            if (player) {
+                player.pause();
+                player.currentTime = 0;
+            }
+            markPlayingAyah(-1);
+        }
+
+        // ==================== 5. المُسمِّع الذكي وتصحيح النطق ====================
+        let reciterPool = [];
+        let selectedReciterAyah = { numberInSurah: 1, text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', audio: '' };
+        let ayahMasked = false;
+        let speechEngine = null;
+        let listeningActive = false;
+
+        async function loadReciterSurahAyahs(surahNum) {
+            const num = Number(surahNum) || 1;
+            const reciterKey = getSelectedReciterKey();
+            const aSel = document.getElementById('reciter-ayah-select');
+
+            try {
+                const resp = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+                const json = await resp.json();
+                if (json.code === 200 && json.data?.ayahs) {
+                    reciterPool = json.data.ayahs.map(a => ({
+                        numberInSurah: a.numberInSurah,
+                        text: a.text,
+                        audio: buildAyahAudioUrl(reciterKey, num, a.numberInSurah)
+                    }));
+                }
+            } catch {
+                reciterPool = [];
+            }
+
+            if (!reciterPool.length) {
+                const fb = OFFLINE_SURAHS.find(s => s.number === num) || OFFLINE_SURAHS[0];
+                reciterPool = fb.ayahs.map((t, i) => ({
+                    numberInSurah: i + 1,
+                    text: t,
+                    audio: buildAyahAudioUrl(reciterKey, num, i + 1)
+                }));
+            }
+
+            if (aSel) {
+                aSel.innerHTML = reciterPool.map(a => `<option value="${a.numberInSurah}">الآية ${a.numberInSurah}</option>`).join('');
+            }
+            pickReciterAyah(1);
+        }
+
+        function pickReciterAyah(ayahNum) {
+            const n = Number(ayahNum) || 1;
+            const reciterKey = getSelectedReciterKey();
+            const surahNum = Number(document.getElementById('reciter-surah-select')?.value) || currentSurahId || 1;
+            const found = reciterPool.find(a => Number(a.numberInSurah) === n) || reciterPool[0];
+            if (found) {
+                selectedReciterAyah = {
+                    ...found,
+                    audio: buildAyahAudioUrl(reciterKey, surahNum, found.numberInSurah)
+                };
+            }
+            document.getElementById('target-ayah-display').textContent = selectedReciterAyah.text;
+            document.getElementById('reciter-result-panel').classList.add('hidden');
+            document.getElementById('reciter-manual-input').value = '';
+        }
+
+        function toggleTargetAyahMask() {
+            ayahMasked = !ayahMasked;
+            const disp = document.getElementById('target-ayah-display');
+            const btn = document.getElementById('mask-ayah-btn');
+            disp.style.filter = ayahMasked ? 'blur(9px)' : 'none';
+            disp.style.userSelect = ayahMasked ? 'none' : 'auto';
+            btn.textContent = ayahMasked ? 'إظهار النص' : 'إخفاء النص لاختبار الحفظ';
+        }
+
+        function listenToTargetAyah() {
+            const reciterKey = getSelectedReciterKey();
+            const reciterName = RECITERS_CONFIG[reciterKey].nameAr;
+            const surahNum = Number(document.getElementById('reciter-surah-select')?.value) || currentSurahId || 1;
+            const audioUrl = selectedReciterAyah.audio || buildAyahAudioUrl(reciterKey, surahNum, selectedReciterAyah.numberInSurah || 1);
+            const player = document.getElementById('quran-audio-player');
+            player.src = audioUrl;
+            document.getElementById('quran-player-status').textContent = `استماع للآية ${selectedReciterAyah.numberInSurah} بصوت ${reciterName}...`;
+            player.play().catch(() => {
+                notifyUser(`تعذّر تشغيل صوت الآية (${reciterName})`);
+            });
+            notifyUser(`تشغيل تلاوة الآية ${selectedReciterAyah.numberInSurah} — ${reciterName}`);
+        }
+
+        function toggleVoiceRecitation() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const statusEl = document.getElementById('reciter-mic-status');
+            const btn = document.getElementById('reciter-mic-btn');
+
+            if (!SR) {
+                statusEl.textContent = 'المتصفح لا يدعم التعرّف الصوتي المباشر؛ يمكنك كتابة التلاوة في الحقل أدناه لفحصها.';
+                return;
+            }
+
+            if (listeningActive && speechEngine) {
+                speechEngine.stop();
+                return;
+            }
+
+            speechEngine = new SR();
+            speechEngine.lang = 'ar-SA';
+            speechEngine.interimResults = true;
+            speechEngine.maxAlternatives = 1;
+
+            speechEngine.onstart = () => {
+                listeningActive = true;
+                btn.classList.add('mic-recording');
+                statusEl.textContent = 'جاري الاستماع لتلاوتك... اضغط مجدداً للإيقاف';
+            };
+
+            speechEngine.onresult = (ev) => {
+                let text = '';
+                for (let i = 0; i < ev.results.length; i++) {
+                    text += ev.results[i][0].transcript + ' ';
+                }
+                const clean = text.trim();
+                document.getElementById('reciter-manual-input').value = clean;
+                if (ev.results[ev.results.length - 1].isFinal) {
+                    compareRecitationWords(clean);
+                }
+            };
+
+            speechEngine.onerror = () => {
+                statusEl.textContent = 'تعذّر التقاط الصوت؛ جرّب الكتابة اليدوية في الخانة أدناه.';
+            };
+
+            speechEngine.onend = () => {
+                listeningActive = false;
+                btn.classList.remove('mic-recording');
+                statusEl.textContent = 'انتهى الاستماع — يمكنك إعادة المحاولة أو تعديل النص';
+            };
+
+            speechEngine.start();
+        }
+
+        function runManualRecitationCheck() {
+            const val = document.getElementById('reciter-manual-input')?.value.trim() || '';
+            if (!val) {
+                notifyUser('اكتب نص التلاوة أولاً');
+                return;
+            }
+            compareRecitationWords(val);
+        }
+
+        function compareRecitationWords(spoken) {
+            const expectedArr = selectedReciterAyah.text.trim().split(/\s+/).filter(Boolean);
+            const spokenNormArr = spoken.trim().split(/\s+/).map(normalizeWord).filter(Boolean);
+
+            let rightCount = 0;
+            const wrongList = [];
+
+            const htmlTokens = expectedArr.map(orig => {
+                const targetNorm = normalizeWord(orig);
+                const foundIdx = spokenNormArr.findIndex(w => w === targetNorm);
+                if (targetNorm && foundIdx !== -1) {
+                    spokenNormArr.splice(foundIdx, 1);
+                    rightCount++;
+                    return `<span class="px-3 py-1 rounded-xl bg-emeraldSoft/15 text-emerald-300 border border-emeraldSoft/40">${orig}</span>`;
+                } else {
+                    wrongList.push(orig);
+                    return `<span class="px-3 py-1 rounded-xl bg-red-500/15 text-red-300 border border-red-500/40 underline decoration-red-400">${orig}</span>`;
+                }
+            });
+
+            const pct = expectedArr.length ? Math.round((rightCount / expectedArr.length) * 100) : 0;
+            document.getElementById('reciter-score-pct').textContent = `${pct}%`;
+            document.getElementById('reciter-words-comparison').innerHTML = htmlTokens.join('');
+            document.getElementById('reciter-captured-text').textContent = spoken;
+
+            const noteEl = document.getElementById('reciter-wrong-words-note');
+            if (wrongList.length > 0) {
+                noteEl.classList.remove('hidden');
+                noteEl.textContent = `الكلمات التي تحتاج مراجعة أو لم تُنطق بدقة: ${wrongList.join(' ، ')}`;
+            } else {
+                noteEl.classList.add('hidden');
+            }
+
+            document.getElementById('reciter-result-panel').classList.remove('hidden');
+        }
+
+        // ==================== 6. موسوعة الصحيحين (البخاري ومسلم) ====================
+        const SAHIH_HADITHS = [
+            {
+                book: 'صحيح البخاري',
+                narrator: 'عمر بن الخطاب رضي الله عنه',
+                text: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا، أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ.'
+            },
+            {
+                book: 'صحيح مسلم',
+                narrator: 'عمر بن الخطاب رضي الله عنه',
+                text: 'بُنِيَ الإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَالحَجِّ، وَصَوْمِ رَمَضَانَ.'
+            },
+            {
+                book: 'صحيح البخاري',
+                narrator: 'أبو هريرة رضي الله عنه',
+                text: 'كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي المِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ العَظِيمِ.'
+            },
+            {
+                book: 'صحيح مسلم',
+                narrator: 'أبو هريرة رضي الله عنه',
+                text: 'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا، سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ.'
+            },
+            {
+                book: 'صحيح البخاري',
+                narrator: 'عبدالله بن عمرو رضي الله عنهما',
+                text: 'المُسْلِمُ مَنْ سَلِمَ المُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ.'
+            },
+            {
+                book: 'صحيح مسلم',
+                narrator: 'تميم الداري رضي الله عنه',
+                text: 'الدِّينُ النَّصِيحَةُ. قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ.'
+            },
+            {
+                book: 'صحيح البخاري',
+                narrator: 'عثمان بن عفان رضي الله عنه',
+                text: 'خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ.'
+            },
+            {
+                book: 'صحيح مسلم',
+                narrator: 'أبو مالك الأشعري رضي الله عنه',
+                text: 'الطُّهُورُ شَطْرُ الإِيمَانِ، وَالْحَمْدُ لِلَّهِ تَمْلَأُ الْمِيزَانَ، وَسُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ تَمْلَآَنِ مَا بَيْنَ السَّمَاوَاتِ وَالْأَرْضِ.'
+            },
+            {
+                book: 'صحيح البخاري',
+                narrator: 'أنس بن مالك رضي الله عنه',
+                text: 'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ.'
+            },
+            {
+                book: 'صحيح مسلم',
+                narrator: 'أبو هريرة رضي الله عنه',
+                text: 'إِنَّ اللَّهَ لَا يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ، وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ.'
+            }
+        ];
+
+        function renderHadithList() {
+            const grid = document.getElementById('hadith-cards-grid');
+            if (!grid) return;
+            const query = (document.getElementById('hadith-search-box')?.value || '').trim();
+            const sourceFilter = document.getElementById('hadith-source-select')?.value || 'all';
+
+            const filtered = SAHIH_HADITHS.filter(h => {
+                const matchBook = sourceFilter === 'all' || h.book === sourceFilter;
+                const matchText = !query || h.text.includes(query) || h.narrator.includes(query) || h.book.includes(query);
+                return matchBook && matchText;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '<p class="col-span-full text-center text-slate-400 py-8 text-sm">لا توجد أحاديث مطابقة لعبارة البحث.</p>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(h => `
+                <article class="bg-night/85 border border-lineGold rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-lg bg-gold/15 text-gold font-extrabold">${h.book}</span>
+                        <span class="text-slate-400">عن ${h.narrator}</span>
+                    </div>
+                    <p class="font-quran text-xl sm:text-2xl text-white leading-loose">«${h.text}»</p>
+                </article>
+            `).join('');
+        }
+
+        // ==================== 7. بنك الأسئلة القرآنية والدينية اللانهائي (بدون تكرار) ====================
+        const QUIZ_STORAGE_KEY = 'ehsan_quiz_state_v1';
+        let quizMode = 'all';
+        let quizState = { score: 0, streak: 0, answeredIds: [] };
+        let currentQuizItem = null;
+        let currentQuizAnswered = false;
+
+        (function loadSavedQuizState() {
+            try {
+                const raw = localStorage.getItem(QUIZ_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    quizState.score = Number(parsed.score) || 0;
+                    quizState.streak = Number(parsed.streak) || 0;
+                    quizState.answeredIds = Array.isArray(parsed.answeredIds) ? parsed.answeredIds : [];
+                }
+            } catch {
+                // تجاهل خطأ التخزين المحلي
+            }
+        })();
+
+        function saveQuizState() {
+            try {
+                localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(quizState));
+            } catch {
+                // تجاهل
+            }
+        }
+
+        function refreshQuizStats() {
+            const sEl = document.getElementById('quiz-stat-score');
+            const stEl = document.getElementById('quiz-stat-streak');
+            const dEl = document.getElementById('quiz-stat-done');
+            if (sEl) sEl.textContent = quizState.score;
+            if (stEl) stEl.textContent = quizState.streak;
+            if (dEl) dEl.textContent = quizState.answeredIds.length;
+        }
+
+        function clearQuizProgress() {
+            quizState = { score: 0, streak: 0, answeredIds: [] };
+            saveQuizState();
+            refreshQuizStats();
+            loadNextNonRepeatingQuestion();
+            notifyUser('تم تصفير سجل الأسئلة');
+        }
+
+        function switchQuizMode(mode) {
+            quizMode = mode;
+            document.querySelectorAll('.qmode-btn').forEach(btn => {
+                const active = btn.dataset.qmode === mode;
+                btn.className = active
+                    ? 'qmode-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-gold text-night cursor-pointer'
+                    : 'qmode-btn px-4 py-2 rounded-xl text-xs font-bold bg-night text-slate-300 border border-lineGold hover:border-gold cursor-pointer';
+            });
+            loadNextNonRepeatingQuestion();
+        }
+
+        const BASE_QUIZ_BANK = [
+            {
+                id: 'q-1',
+                type: 'quran',
+                level: 'easy',
+                badge: 'القرآن الكريم',
+                question: 'في أي سورة وردت هذه الآية الكريمة؟',
+                quote: '﴿ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ﴾',
+                choices: ['سورة البقرة', 'سورة آل عمران', 'سورة النساء', 'سورة المائدة'],
+                correctIndex: 0,
+                explanation: 'وردت هذه الآية في سورة البقرة (الآية 152).'
+            },
+            {
+                id: 'q-2',
+                type: 'quran',
+                level: 'easy',
+                badge: 'القرآن الكريم',
+                question: 'ما السورة التي تُعرف بـ «قلب القرآن»؟',
+                quote: '﴿ إِنَّا نَحْنُ نُحْيِي الْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا وَآثَارَهُمْ ﴾',
+                choices: ['سورة يس', 'سورة الملك', 'سورة الكهف', 'سورة الرحمن'],
+                correctIndex: 0,
+                explanation: 'الآية الكريمة من سورة يس (الآية 12).'
+            },
+            {
+                id: 'q-3',
+                type: 'quran',
+                level: 'medium',
+                badge: 'القرآن الكريم',
+                question: 'أكمل الآية الكريمة: ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ ... ﴾',
+                quote: '﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ ............ ﴾',
+                choices: ['تَنفَعُ الْمُؤْمِنِينَ', 'تَشْرَحُ الصُّدُورَ', 'تَهْدِي الْقُلُوبَ', 'تُزَكِّي النُّفُوسَ'],
+                correctIndex: 0,
+                explanation: 'قال تعالى في سورة الذاريات (الآية 55): ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾.'
+            },
+            {
+                id: 'q-4',
+                type: 'quran',
+                level: 'hard',
+                badge: 'القرآن الكريم',
+                question: 'ما السورة الوحيدة في القرآن الكريم التي تخلو من البسملة في أولها؟',
+                quote: '﴿ بَرَاءَةٌ مِّنَ اللَّهِ وَرَسُولِهِ إِلَى الَّذِينَ عَاهَدتُّم مِّنَ الْمُشْرِكِينَ ﴾',
+                choices: ['سورة التوبة', 'سورة الأنفال', 'سورة النمل', 'سورة الحجرات'],
+                correctIndex: 0,
+                explanation: 'سورة التوبة هي السورة الوحيدة التي لا تبدأ بالبسملة.'
+            },
+            {
+                id: 'h-1',
+                type: 'hadith',
+                level: 'easy',
+                badge: 'صحيح البخاري',
+                question: 'من الصحابي الجليل راوي حديث: «إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ»؟',
+                quote: '«إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى»',
+                choices: ['عمر بن الخطاب رضي الله عنه', 'أبو بكر الصديق رضي الله عنه', 'أنس بن مالك رضي الله عنه', 'أبو هريرة رضي الله عنه'],
+                correctIndex: 0,
+                explanation: 'رواه أمير المؤمنين عمر بن الخطاب رضي الله عنه في مستهل صحيح البخاري.'
+            },
+            {
+                id: 'h-2',
+                type: 'hadith',
+                level: 'medium',
+                badge: 'صحيح مسلم',
+                question: 'أكمل الحديث النبوي الشريف: «الدِّينُ النَّصِيحَةُ. قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ...»',
+                quote: '«الدِّينُ النَّصِيحَةُ...»',
+                choices: ['وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ', 'وَلِلْوَالِدَيْنِ وَالْأَقْرَبِينَ', 'وَلِلْجِيرَانِ وَالْمَسَاكِينِ', 'وَلِأَهْلِ الْعِلْمِ وَالْفَضْلِ'],
+                correctIndex: 0,
+                explanation: 'رواه الإمام مسلم في صحيحه عن تميم الداري رضي الله عنه.'
+            },
+            {
+                id: 'h-3',
+                type: 'hadith',
+                level: 'easy',
+                badge: 'صحيح البخاري',
+                question: 'من هو خير الناس كما ورد في حديث عثمان بن عفان رضي الله عنه؟',
+                quote: '«خَيْرُكُمْ مَنْ ............»',
+                choices: ['تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ', 'أَطْعَمَ الطَّعَامَ وَأَفْشَى السَّلَامَ', 'حَسُنَ خُلُقُهُ وَصَدَقَ حَدِيثُهُ', 'كَانَ أَنْفَعَهُمْ لِلنَّاسِ'],
+                correctIndex: 0,
+                explanation: 'رواه البخاري: «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ».'
+            },
+            {
+                id: 'h-4',
+                type: 'hadith',
+                level: 'hard',
+                badge: 'صحيح مسلم',
+                question: 'ما العمل الذي يُكمِل هذا الحديث الصحيح: «الطُّهُورُ شَطْرُ الإِيمَانِ، وَالْحَمْدُ لِلَّهِ تَمْلَأُ...»؟',
+                quote: '«الطُّهُورُ شَطْرُ الإِيمَانِ، وَالْحَمْدُ لِلَّهِ تَمْلَأُ ............»',
+                choices: ['الْمِيزَانَ', 'السَّمَاءَ', 'الْقَلْبَ', 'الصَّحِيفَةَ'],
+                correctIndex: 0,
+                explanation: 'رواه مسلم عن أبي مالك الأشعري رضي الله عنه: «وَالْحَمْدُ لِلَّهِ تَمْلَأُ الْمِيزَانَ».'
+            }
+        ];
+
+        async function fetchDynamicQuranQuestion() {
+            const randAyahGlobal = Math.floor(Math.random() * 6236) + 1;
+            const resp = await fetch(`https://api.alquran.cloud/v1/ayah/${randAyahGlobal}/quran-uthmani`);
+            const json = await resp.json();
+            if (json.code !== 200 || !json.data) throw new Error('API unavailable');
+
+            const correctSurah = json.data.surah.name;
+            const ayahText = json.data.text;
+            const ayahNum = json.data.numberInSurah;
+            const allNames = surahIndexList.length
+                ? surahIndexList.map(s => s.name)
+                : ['سُورَةُ الفَاتِحَةِ', 'سُورَةُ البَقَرَةِ', 'سُورَةُ آلِ عِمْرَانَ', 'سُورَةُ الإِخْلَاصِ', 'سُورَةُ الفَلَقِ', 'سُورَةُ النَّاسِ'];
+
+            const distractors = [];
+            while (distractors.length < 3) {
+                const candidate = allNames[Math.floor(Math.random() * allNames.length)];
+                if (candidate && candidate !== correctSurah && !distractors.includes(candidate)) {
+                    distractors.push(candidate);
+                }
+            }
+
+            const options = [correctSurah, ...distractors].sort(() => Math.random() - 0.5);
+            return {
+                id: `dyn-ayah-${randAyahGlobal}`,
+                type: 'quran',
+                level: 'medium',
+                badge: 'القرآن الكريم • سؤال متجدد',
+                question: 'في أي سورة وردت هذه الآية الكريمة؟',
+                quote: `﴿ ${ayahText} ﴾`,
+                choices: options,
+                correctIndex: options.indexOf(correctSurah),
+                explanation: `هذه الآية هي الآية رقم (${ayahNum}) من ${correctSurah}.`
+            };
+        }
+
+        async function loadNextNonRepeatingQuestion() {
+            currentQuizAnswered = false;
+            const levelFilter = document.getElementById('quiz-level-select')?.value || 'all';
+            const expBox = document.getElementById('quiz-card-explanation');
+            if (expBox) expBox.classList.add('hidden');
+
+            const filteredLocal = BASE_QUIZ_BANK.filter(item => {
+                const matchMode = quizMode === 'all' || item.type === quizMode;
+                const matchLevel = levelFilter === 'all' || item.level === levelFilter;
+                const notDone = !quizState.answeredIds.includes(item.id);
+                return matchMode && matchLevel && notDone;
+            });
+
+            if (filteredLocal.length > 0) {
+                const pick = filteredLocal[Math.floor(Math.random() * filteredLocal.length)];
+                renderQuizQuestion(pick);
+                return;
+            }
+
+            if (quizMode === 'all' || quizMode === 'quran') {
+                try {
+                    const dyn = await fetchDynamicQuranQuestion();
+                    if (!quizState.answeredIds.includes(dyn.id)) {
+                        renderQuizQuestion(dyn);
+                        return;
+                    }
+                } catch {
+                    // التراجع للأسئلة المحلية مع توليد معرف جديد
+                }
+            }
+
+            const fallbackPool = BASE_QUIZ_BANK.filter(item => quizMode === 'all' || item.type === quizMode);
+            const baseItem = fallbackPool[Math.floor(Math.random() * fallbackPool.length)] || BASE_QUIZ_BANK[0];
+            renderQuizQuestion({ ...baseItem, id: `${baseItem.id}-r-${Date.now()}` });
+        }
+
+        function renderQuizQuestion(item) {
+            currentQuizItem = item;
+            document.getElementById('quiz-card-badge').textContent = item.badge;
+            document.getElementById('quiz-card-serial').textContent = `#${quizState.answeredIds.length + 1}`;
+            document.getElementById('quiz-card-question').textContent = item.question;
+            document.getElementById('quiz-card-quote').textContent = item.quote;
+
+            const choicesBox = document.getElementById('quiz-card-choices');
+            choicesBox.innerHTML = item.choices.map((choice, idx) => `
+                <button type="button" onclick="submitQuizChoice(${idx})" class="quiz-choice-btn text-right px-5 py-4 rounded-2xl bg-card hover:bg-cardAlt border border-lineGold hover:border-gold text-sm sm:text-base font-bold text-white transition-all cursor-pointer">
+                    <span class="text-gold ml-2">${idx + 1}.</span> ${choice}
+                </button>
+            `).join('');
+        }
+
+        function submitQuizChoice(chosenIdx) {
+            if (currentQuizAnswered || !currentQuizItem) return;
+            currentQuizAnswered = true;
+
+            const isCorrect = chosenIdx === currentQuizItem.correctIndex;
+            const btns = document.querySelectorAll('.quiz-choice-btn');
+            btns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === currentQuizItem.correctIndex) {
+                    btn.className = 'quiz-choice-btn text-right px-5 py-4 rounded-2xl bg-emeraldSoft/20 border border-emeraldSoft text-emerald-200 text-sm sm:text-base font-extrabold';
+                } else if (idx === chosenIdx) {
+                    btn.className = 'quiz-choice-btn text-right px-5 py-4 rounded-2xl bg-red-500/20 border border-red-500 text-red-200 text-sm sm:text-base font-bold';
+                }
+            });
+
+            if (isCorrect) {
+                quizState.score += 10;
+                quizState.streak += 1;
+            } else {
+                quizState.streak = 0;
+            }
+
+            if (!quizState.answeredIds.includes(currentQuizItem.id)) {
+                quizState.answeredIds.push(currentQuizItem.id);
+            }
+            saveQuizState();
+            refreshQuizStats();
+
+            const expBox = document.getElementById('quiz-card-explanation');
+            expBox.classList.remove('hidden');
+            expBox.className = isCorrect
+                ? 'rounded-2xl p-4 text-sm border bg-emeraldSoft/10 border-emeraldSoft/40 text-emerald-200'
+                : 'rounded-2xl p-4 text-sm border bg-red-500/10 border-red-500/40 text-red-200';
+            expBox.innerHTML = `<strong>${isCorrect ? 'إجابة صحيحة! أحسنت (+10 نقاط)' : 'إجابة غير صحيحة'}</strong> — ${currentQuizItem.explanation}`;
+        }
+
+        // ==================== 8. الأسئلة الشائعة ====================
+        const FAQ_ITEMS = [
+            {
+                q: 'هل منصة إحسان مجانية بالكامل؟',
+                a: 'نعم، جميع خدمات منصة إحسان من تلاوة القرآن، والمُسمِّع الذكي، وموسوعة الصحيحين، وبنك الأسئلة، ومواقيت الأذان متاحة مجاناً للجميع.'
+            },
+            {
+                q: 'كيف يعمل المُسمِّع الذكي وتصحيح النطق؟',
+                a: 'تختار السورة والآية ثم تضغط على زر الميكروفون وتقرأ بصوتك (أو تكتب الآية)، ويقوم النظام بمطابقة كلماتك مع الرسم القرآني وتلوين الكلمات الصحيحة بالأخضر والخاطئة بالأحمر.'
+            },
+            {
+                q: 'كيف يتم تجنّب تكرار الأسئلة في المسابقات؟',
+                a: 'يحفظ المتصفح معرف كل سؤال قمت بالإجابة عليه في السجل المحلي، ويولّد أسئلة قرآنية وحديثية جديدة باستمرار دون إعادة الأسئلة السابقة.'
+            },
+            {
+                q: 'كيف أشارك رابط المنصة أو الباركود ليعمل على الجوال والكمبيوتر؟',
+                a: 'بعد رفع ملف index.html على استضافة مجانية مثل Netlify Drop أو GitHub Pages أو Vercel، الصق رابط https:// في قسم باركود ورابط النشر واضغط تحديث الباركود ليتم مسحه من أي جهاز.'
+            }
+        ];
+
+        function renderFaqList() {
+            const container = document.getElementById('faq-accordion-list');
+            if (!container) return;
+            container.innerHTML = FAQ_ITEMS.map((item, idx) => `
+                <div class="ehsan-card rounded-2xl overflow-hidden">
+                    <button type="button" onclick="toggleFaqItem(${idx})" class="w-full px-6 py-4 text-right flex items-center justify-between gap-3 font-extrabold text-white text-sm sm:text-base cursor-pointer">
+                        <span>${item.q}</span>
+                        <span id="faq-icon-${idx}" class="text-gold text-lg transition-transform">+</span>
+                    </button>
+                    <div id="faq-body-${idx}" class="hidden px-6 pb-5 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-3">
+                        ${item.a}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFaqItem(idx) {
+            const body = document.getElementById(`faq-body-${idx}`);
+            const icon = document.getElementById(`faq-icon-${idx}`);
+            if (!body) return;
+            const isHidden = body.classList.contains('hidden');
+            body.classList.toggle('hidden');
+            if (icon) icon.textContent = isHidden ? '−' : '+';
+        }
+
+        // ==================== 9. الباركود ورابط النشر (مولّد QR برمجي خالص بـ JavaScript) ====================
+        const PUBLISH_URL_STORAGE_KEY = 'ehsan_publish_url_v1';
+
+        const GF16_EXP = new Uint8Array(256);
+        const GF16_LOG = new Uint8Array(256);
+        (function initGf256Tables() {
+            let x = 1;
+            for (let i = 0; i < 255; i++) {
+                GF16_EXP[i] = x;
+                GF16_LOG[x] = i;
+                x <<= 1;
+                if (x & 0x100) x ^= 0x11d;
+            }
+            for (let i = 255; i < 512; i++) {
+                GF16_EXP[i] = GF16_EXP[i - 255];
+            }
+        })();
+
+        function gfMul(a, b) {
+            if (a === 0 || b === 0) return 0;
+            return GF16_EXP[GF16_LOG[a] + GF16_LOG[b]];
+        }
+
+        function buildRsGeneratorPoly(ecLen) {
+            let poly = [1];
+            for (let i = 0; i < ecLen; i++) {
+                const next = new Array(poly.length + 1).fill(0);
+                const root = GF16_EXP[i];
+                for (let j = 0; j < poly.length; j++) {
+                    next[j] ^= poly[j];
+                    next[j + 1] ^= gfMul(poly[j], root);
+                }
+                poly = next;
+            }
+            return poly;
+        }
+
+        function computeRsEcc(dataBytes, ecLen) {
+            const gen = buildRsGeneratorPoly(ecLen);
+            const ecc = new Array(ecLen).fill(0);
+            for (let i = 0; i < dataBytes.length; i++) {
+                const factor = dataBytes[i] ^ ecc[0];
+                for (let j = 0; j < ecLen - 1; j++) {
+                    ecc[j] = ecc[j + 1] ^ gfMul(gen[j + 1], factor);
+                }
+                ecc[ecLen - 1] = gfMul(gen[ecLen], factor);
+            }
+            return ecc;
+        }
+
+        const QR_VERSIONS = [
+            { ver: 1, size: 21, dataCap: 19, ecLen: 7, alignCenters: [] },
+            { ver: 2, size: 25, dataCap: 34, ecLen: 10, alignCenters: [6, 18] },
+            { ver: 3, size: 29, dataCap: 55, ecLen: 15, alignCenters: [6, 22] },
+            { ver: 4, size: 33, dataCap: 80, ecLen: 20, alignCenters: [6, 26] },
+            { ver: 5, size: 37, dataCap: 108, ecLen: 26, alignCenters: [6, 30] },
+            { ver: 6, size: 41, dataCap: 136, ecLen: 18, alignCenters: [6, 34] },
+            { ver: 7, size: 45, dataCap: 156, ecLen: 20, alignCenters: [6, 22, 38] },
+            { ver: 8, size: 49, dataCap: 194, ecLen: 24, alignCenters: [6, 24, 42] },
+            { ver: 9, size: 53, dataCap: 232, ecLen: 30, alignCenters: [6, 26, 46] },
+            { ver: 10, size: 57, dataCap: 274, ecLen: 18, alignCenters: [6, 28, 50] }
+        ];
+
+        function utf8BytesFromString(str) {
+            try {
+                return Array.from(new TextEncoder().encode(str));
+            } catch {
+                const out = [];
+                for (let i = 0; i < str.length; i++) {
+                    let c = str.charCodeAt(i);
+                    if (c < 0x80) out.push(c);
+                    else if (c < 0x800) {
+                        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+                    } else {
+                        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+                    }
+                }
+                return out;
+            }
+        }
+
+        function selectQrVersionForPayload(byteLen) {
+            for (const spec of QR_VERSIONS) {
+                const countBits = spec.ver <= 9 ? 8 : 16;
+                const totalBits = 4 + countBits + byteLen * 8;
+                const neededBytes = Math.ceil(totalBits / 8);
+                if (neededBytes <= spec.dataCap) {
+                    return { ...spec, countBits };
+                }
+            }
+            const last = QR_VERSIONS[QR_VERSIONS.length - 1];
+            return { ...last, countBits: 16 };
+        }
+
+        function buildQrBitStream(rawBytes, spec) {
+            const bits = [];
+            const pushBits = (val, len) => {
+                for (let b = len - 1; b >= 0; b--) {
+                    bits.push((val >> b) & 1);
+                }
+            };
+
+            pushBits(0b0100, 4);
+            const count = Math.min(rawBytes.length, (1 << spec.countBits) - 1);
+            pushBits(count, spec.countBits);
+
+            for (let i = 0; i < count; i++) {
+                pushBits(rawBytes[i], 8);
+            }
+
+            const capacityBits = spec.dataCap * 8;
+            const termLen = Math.min(4, capacityBits - bits.length);
+            if (termLen > 0) pushBits(0, termLen);
+
+            while (bits.length % 8 !== 0 && bits.length < capacityBits) {
+                bits.push(0);
+            }
+
+            const padBytes = [0xec, 0x11];
+            let padIdx = 0;
+            while (bits.length < capacityBits) {
+                pushBits(padBytes[padIdx % 2], 8);
+                padIdx++;
+            }
+
+            const dataCodewords = [];
+            for (let i = 0; i < capacityBits; i += 8) {
+                let byteVal = 0;
+                for (let j = 0; j < 8; j++) {
+                    byteVal = (byteVal << 1) | (bits[i + j] || 0);
+                }
+                dataCodewords.push(byteVal);
+            }
+
+            const eccCodewords = computeRsEcc(dataCodewords, spec.ecLen);
+            const finalCodewords = dataCodewords.concat(eccCodewords);
+            const allBits = [];
+            for (const cw of finalCodewords) {
+                for (let b = 7; b >= 0; b--) {
+                    allBits.push((cw >> b) & 1);
+                }
+            }
+            return allBits;
+        }
+
+        function stampFinderPattern(matrix, locked, top, left, size) {
+            for (let r = -1; r <= 7; r++) {
+                for (let c = -1; c <= 7; c++) {
+                    const rr = top + r;
+                    const cc = left + c;
+                    if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                    const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                    const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+                    const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                    matrix[rr][cc] = inBox && (onBorder || onCenter) ? 1 : 0;
+                    locked[rr][cc] = true;
+                }
+            }
+        }
+
+        function stampAlignmentPattern(matrix, locked, centerR, centerC) {
+            for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                    const r = centerR + dr;
+                    const c = centerC + dc;
+                    if (locked[r][c]) continue;
+                    const isDark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                    matrix[r][c] = isDark ? 1 : 0;
+                    locked[r][c] = true;
+                }
+            }
+        }
+
+        function reserveFormatCells(locked, size) {
+            for (let i = 0; i < 8; i++) {
+                if (i < size) {
+                    locked[8][i] = true;
+                    locked[i][8] = true;
+                }
+                if (size - 1 - i >= 0) {
+                    locked[8][size - 1 - i] = true;
+                    locked[size - 1 - i][8] = true;
+                }
+            }
+            locked[8][8] = true;
+            locked[size - 8][8] = true;
+        }
+
+        function writeFormatBits(matrix, maskId, size) {
+            const formatWord = (0b01 << 3) | maskId;
+            let rem = formatWord << 10;
+            const poly = 0x537;
+            for (let bit = 14; bit >= 10; bit--) {
+                if ((rem >> bit) & 1) {
+                    rem ^= poly << (bit - 10);
+                }
+            }
+            const infoBits = ((formatWord << 10) | rem) ^ 0x5412;
+
+            const coordsA = [
+                [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+                [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+            ];
+            for (let i = 0; i < 15; i++) {
+                const bitVal = (infoBits >> (14 - i)) & 1;
+                const [r, c] = coordsA[i];
+                matrix[r][c] = bitVal;
+            }
+
+            const coordsB = [
+                [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8],
+                [size - 5, 8], [size - 6, 8], [size - 7, 8],
+                [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5],
+                [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]
+            ];
+            for (let i = 0; i < 15; i++) {
+                const bitVal = (infoBits >> (14 - i)) & 1;
+                const [r, c] = coordsB[i];
+                matrix[r][c] = bitVal;
+            }
+        }
+
+        function applyMaskPattern(r, c, maskId) {
+            switch (maskId) {
+                case 0: return (r + c) % 2 === 0;
+                case 1: return r % 2 === 0;
+                case 2: return c % 3 === 0;
+                case 3: return (r + c) % 3 === 0;
+                case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+                case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+                case 6: return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+                default: return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+            }
+        }
+
+        function computeMatrixPenalty(matrix, size) {
+            let penalty = 0;
+            for (let r = 0; r < size; r++) {
+                let run = 1;
+                for (let c = 1; c < size; c++) {
+                    if (matrix[r][c] === matrix[r][c - 1]) {
+                        run++;
+                    } else {
+                        if (run >= 5) penalty += 3 + (run - 5);
+                        run = 1;
+                    }
+                }
+                if (run >= 5) penalty += 3 + (run - 5);
+            }
+            for (let c = 0; c < size; c++) {
+                let run = 1;
+                for (let r = 1; r < size; r++) {
+                    if (matrix[r][c] === matrix[r - 1][c]) {
+                        run++;
+                    } else {
+                        if (run >= 5) penalty += 3 + (run - 5);
+                        run = 1;
+                    }
+                }
+                if (run >= 5) penalty += 3 + (run - 5);
+            }
+            for (let r = 0; r < size - 1; r++) {
+                for (let c = 0; c < size - 1; c++) {
+                    const v = matrix[r][c];
+                    if (v === matrix[r][c + 1] && v === matrix[r + 1][c] && v === matrix[r + 1][c + 1]) {
+                        penalty += 3;
+                    }
+                }
+            }
+            return penalty;
+        }
+
+        function generateQrMatrix(textValue) {
+            const safeText = (textValue && textValue.trim()) ? textValue.trim() : 'https://ehsan.example.com';
+            const rawBytes = utf8BytesFromString(safeText);
+            const spec = selectQrVersionForPayload(rawBytes.length);
+            const bitStream = buildQrBitStream(rawBytes, spec);
+            const size = spec.size;
+
+            const baseMatrix = Array.from({ length: size }, () => new Array(size).fill(0));
+            const locked = Array.from({ length: size }, () => new Array(size).fill(false));
+
+            stampFinderPattern(baseMatrix, locked, 0, 0, size);
+            stampFinderPattern(baseMatrix, locked, 0, size - 7, size);
+            stampFinderPattern(baseMatrix, locked, size - 7, 0, size);
+
+            for (const rCenter of spec.alignCenters) {
+                for (const cCenter of spec.alignCenters) {
+                    const overlapsFinder =
+                        (rCenter <= 8 && cCenter <= 8) ||
+                        (rCenter <= 8 && cCenter >= size - 9) ||
+                        (rCenter >= size - 9 && cCenter <= 8);
+                    if (!overlapsFinder) {
+                        stampAlignmentPattern(baseMatrix, locked, rCenter, cCenter);
+                    }
+                }
+            }
+
+            for (let i = 8; i < size - 8; i++) {
+                if (!locked[6][i]) {
+                    baseMatrix[6][i] = i % 2 === 0 ? 1 : 0;
+                    locked[6][i] = true;
+                }
+                if (!locked[i][6]) {
+                    baseMatrix[i][6] = i % 2 === 0 ? 1 : 0;
+                    locked[i][6] = true;
+                }
+            }
+
+            if (size >= 7) {
+                baseMatrix[size - 8][8] = 1;
+                locked[size - 8][8] = true;
+            }
+
+            reserveFormatCells(locked, size);
+
+            let bitCursor = 0;
+            let upward = true;
+            for (let colRight = size - 1; colRight >= 1; colRight -= 2) {
+                if (colRight === 6) colRight = 5;
+                for (let step = 0; step < size; step++) {
+                    const r = upward ? size - 1 - step : step;
+                    for (let offset = 0; offset <= 1; offset++) {
+                        const c = colRight - offset;
+                        if (locked[r][c]) continue;
+                        const bitVal = bitCursor < bitStream.length ? bitStream[bitCursor] : 0;
+                        baseMatrix[r][c] = bitVal;
+                        bitCursor++;
+                    }
+                }
+                upward = !upward;
+            }
+
+            let bestMatrix = null;
+            let bestScore = Infinity;
+
+            for (let maskId = 0; maskId < 8; maskId++) {
+                const candidate = baseMatrix.map(row => row.slice());
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (!locked[r][c] && applyMaskPattern(r, c, maskId)) {
+                            candidate[r][c] ^= 1;
+                        }
+                    }
+                }
+                writeFormatBits(candidate, maskId, size);
+                const score = computeMatrixPenalty(candidate, size);
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestMatrix = candidate;
+                }
+            }
+
+            return { matrix: bestMatrix, size };
+        }
+
+        function getDetectedPageUrl() {
+            const href = window.location && window.location.href ? window.location.href : '';
+            if (href && /^https?:\/\//i.test(href)) {
+                return href;
+            }
+            return href || 'https://ehsan-platform.example.com';
+        }
+
+        function initShareQrModule() {
+            const input = document.getElementById('publish-url-input');
+            if (!input) return;
+
+            let saved = '';
+            try {
+                saved = localStorage.getItem(PUBLISH_URL_STORAGE_KEY) || '';
+            } catch {
+                saved = '';
+            }
+
+            const detected = getDetectedPageUrl();
+            const initialUrl = saved && /^https?:\/\//i.test(saved) ? saved : detected;
+            input.value = initialUrl;
+            renderQrCodeForUrl(initialUrl);
+        }
+
+        function applyPublishUrlUpdate() {
+            const input = document.getElementById('publish-url-input');
+            const val = (input?.value || '').trim();
+            const targetUrl = val || getDetectedPageUrl();
+            if (input && !val) input.value = targetUrl;
+            try {
+                if (/^https?:\/\//i.test(targetUrl)) {
+                    localStorage.setItem(PUBLISH_URL_STORAGE_KEY, targetUrl);
+                }
+            } catch {
+                // تجاهل خطأ التخزين المحلي إن وجد
+            }
+            renderQrCodeForUrl(targetUrl);
+            notifyUser('تم تحديث الباركود بنجاح');
+        }
+
+        function onPublishUrlInput() {
+            const input = document.getElementById('publish-url-input');
+            const val = (input?.value || '').trim();
+            const targetUrl = val || getDetectedPageUrl();
+            try {
+                if (val && /^https?:\/\//i.test(val)) {
+                    localStorage.setItem(PUBLISH_URL_STORAGE_KEY, val);
+                }
+            } catch {
+                // تجاهل خطأ التخزين المحلي إن وجد
+            }
+            renderQrCodeForUrl(targetUrl);
+        }
+
+        function resetPublishUrlToCurrent() {
+            try {
+                localStorage.removeItem(PUBLISH_URL_STORAGE_KEY);
+            } catch {
+                // تجاهل
+            }
+            const current = getDetectedPageUrl();
+            const input = document.getElementById('publish-url-input');
+            if (input) input.value = current;
+            renderQrCodeForUrl(current);
+            notifyUser('تم عرض الرابط الحالي وتوليد الباركود');
+        }
+
+        function renderQrCodeForUrl(urlStr) {
+            const canvas = document.getElementById('ehsan-qr-canvas');
+            const caption = document.getElementById('qr-active-url-caption');
+            const localNotice = document.getElementById('local-file-notice');
+            if (!canvas) return;
+
+            const activeUrl = (urlStr && urlStr.trim()) ? urlStr.trim() : getDetectedPageUrl();
+            if (caption) caption.textContent = activeUrl;
+            if (localNotice) {
+                const isLocalFile = /^file:\/\//i.test(activeUrl);
+                localNotice.classList.toggle('hidden', !isLocalFile);
+            }
+
+            const { matrix, size } = generateQrMatrix(activeUrl);
+            const pixelSize = 512;
+            canvas.width = pixelSize;
+            canvas.height = pixelSize;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const quietModules = 4;
+            const totalModules = size + quietModules * 2;
+            const cellPx = pixelSize / totalModules;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, pixelSize, pixelSize);
+
+            ctx.fillStyle = '#07090E';
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (matrix[r][c] === 1) {
+                        const x = Math.floor((c + quietModules) * cellPx);
+                        const y = Math.floor((r + quietModules) * cellPx);
+                        const w = Math.ceil((c + quietModules + 1) * cellPx) - x;
+                        const h = Math.ceil((r + quietModules + 1) * cellPx) - y;
+                        ctx.fillRect(x, y, w, h);
+                    }
+                }
+            }
+        }
+
+        function copyPublishLink() {
+            const input = document.getElementById('publish-url-input');
+            const linkToCopy = (input?.value || '').trim() || getDetectedPageUrl();
+            const ta = document.createElement('textarea');
+            ta.value = linkToCopy;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                notifyUser('تم نسخ الرابط بنجاح');
+            } catch {
+                notifyUser('تعذّر نسخ الرابط، انسخه يدوياً من الحقل');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function downloadQrCodePng() {
+            const canvas = document.getElementById('ehsan-qr-canvas');
+            if (!canvas || typeof canvas.toDataURL !== 'function') {
+                notifyUser('تعذّر تجهيز صورة الباركود');
+                return;
+            }
+            const dataUrl = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = 'ehsan-qr-code.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            notifyUser('تم تحميل الباركود بصيغة PNG');
+        }
+
+        // ==================== التشغيل الأولي ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            startStarfieldSky();
+            renderQuickTasbih();
+            initLocationSystem();
+            tickPrayerClocks();
+            setInterval(tickPrayerClocks, 1000);
+            bindSkyScrollSync();
+            initQuranModule();
+            renderHadithList();
+            refreshQuizStats();
+            loadNextNonRepeatingQuestion();
+            initShareQrModule();
+            renderFaqList();
+        });
+    </script>
+</body>
+</html>
